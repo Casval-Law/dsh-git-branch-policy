@@ -54,7 +54,11 @@ export function createDshAdapter(ctx) {
       if (!reg || typeof reg.list !== 'function') return [];
       const out = [];
       for (const w of reg.list() || []) {
-        const p = w && (w.path || w.directory);
+        let p;
+        if (w && w.defaultEnvironmentId && reg.environments && typeof reg.environments.mainDirectory === 'function') {
+          try { p = reg.environments.mainDirectory(w.defaultEnvironmentId); } catch {}
+        }
+        if (!p) p = w && (w.path || w.directory);
         if (p) out.push(p);
       }
       return out;

@@ -14,10 +14,11 @@
     <a href="https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml"><img src="https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://github.com/Casval-Law/dsh-git-branch-spec/stargazers"><img src="https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-spec.svg?label=stars&amp;color=3B77A1" alt="GitHub stars" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-478164.svg" alt="MIT license" /></a>
-    <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img src="https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe" alt="Supported DSH versions: &gt;=0.3.0-rc.2 &lt;0.4.0" /></a>
+    <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img src="https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe" alt="Supported DSH versions: &gt;=0.3.0-rc.2 &lt;0.5.0" /></a>
   </p>
 </div>
 
+> **Migration notice:** This is the legacy package; migrate to `dsh-git-branch-policy`. Disable the old plugin before enabling the new one; do not enable both. Open each repository in the new plugin and verify its configuration and commit protection before removing the old package. The legacy package remains limited to its declared DSH versions.
 
 
 ---
@@ -73,7 +74,7 @@ The **UI is bilingual in Simplified Chinese and English**: it follows the curren
 dsh plugin --profile web add dsh-git-branch-spec@latest
 ```
 
-Restart the corresponding DSH instance after installing; the desktop app can use its plugin management UI. Requires DSH `>=0.3.0-rc.2 <0.4.0` and Node.js `>=24.22.3`; see [Installation](#installation) for other install methods.
+Restart the corresponding DSH instance after installing; the desktop app can use its plugin management UI. Requires DSH `>=0.3.0-rc.2 <0.5.0` and Node.js `>=24.22.3`; see [Installation](#installation) for other install methods.
 
 
 
@@ -276,7 +277,7 @@ No language setting is needed: the plugin follows the current DSH UI language (s
 
 ## Compatibility and Data
 
-- **Compatibility range**: `plugin/package.json` `engines.dsh` declares `>=0.3.0-rc.2 <0.4.0` and `engines.node` declares `>=24.22.3`; currently adapted to DSH 0.3.0-rc.2. All DSH host interface calls are centralized in the **DSH adapter layer** (`plugin/src/dsh-adapter.js` and `createClientDshAdapter` in `plugin/client.js`), so DSH upgrades only touch that layer.
+- **Compatibility range**: `plugin/package.json` `engines.dsh` declares `>=0.3.0-rc.2 <0.5.0` and `engines.node` declares `>=24.22.3`; currently adapted to DSH 0.3.0-rc.2. All DSH host interface calls are centralized in the **DSH adapter layer** (`plugin/src/dsh-adapter.js` and `createClientDshAdapter` in `plugin/client.js`), so DSH upgrades only touch that layer.
 - **Prebuilt core**: the npm package includes the win-x64 Rust sidecar (`plugin/bin/dsh-git-branch-spec-core.exe`); other platforms need to rebuild following "Development and Verification". The npm package is the `plugin/` directory; `plugin/bin` is not committed to git but is included in the npm package.
 - **Versioning**: the single source is `plugin/package.json` `version`, synced by `scripts/sync-version.mjs` to root `package.json`, `VERSION` in `plugin/client.js` and the status line in `CONTRIBUTING.md`; `npm run check:version` verifies there is no drift. The full panel shows the plugin version; the sidecar core version is only exposed as `coreVersion` on `/capabilities` for diagnostics.
 - **Local data**: the model record is `<repo>/.dsh/config/dsh-git-branch-spec/branch-model.json`, and the deferred whitelist is `keep-uncommitted.json` in the same directory; both are written only locally and excluded via `.git/info/exclude`. Entry location is stored in `localStorage`.

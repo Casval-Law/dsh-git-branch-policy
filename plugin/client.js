@@ -541,7 +541,7 @@ window.__ModuleLoader__.load({
     const API = '/api/dsh-git-branch-spec';
     const LS_LOC = 'dsh-git-branch-spec.entryLocation';
     const LS_PATH = 'dsh-git-branch-spec.repoPath';
-    const VERSION = '0.1.6';
+    const VERSION = '0.1.7';
     const REPO_URL = 'https://github.com/Casval-Law/dsh-git-branch-spec';
 
     // Hover / focus affordances for the plugin's own buttons (DSH conventions).
@@ -3350,6 +3350,7 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', onClick: () => setPopover(false), style: { ...BTN, padding: '2px 8px' }, title: '关闭' }, '\u00d7')
           )
         ),
+        h(MigrationBanner),
         h('div', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', marginBottom: 8, wordBreak: 'break-all' } }, cwd ? cwd + (info && info.repoRoot && info.repoRoot !== cwd ? ' · 仓库 ' + info.repoRoot : '') : '（无工作区）'),
         h('div', { style: row }, h('span', { style: lab }, '状态'), h('span', { style: val }, busy && !confirming ? '处理中…' : h(LeadLabel, { text: statusText }))),
         h('div', { style: row }, h('span', { style: lab }, '分支模型'), h('span', { style: val }, modelText)),
@@ -3503,16 +3504,25 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function MigrationBanner() {
+      const english = activeLang() === 'en';
+      return h('div', { role: 'note', style: { maxWidth: 812, margin: '16px auto 0', padding: '12px 16px', border: '1px solid var(--dsw-alias-label-secondary)', borderRadius: 8, lineHeight: 1.5 } },
+        english
+          ? 'Legacy package: migrate to dsh-git-branch-policy. Disable this plugin before enabling the new one; do not run both together. Existing repository configuration and Git hooks may require review.'
+          : '旧版插件：请迁移至 dsh-git-branch-policy。启用新版前请先停用本插件，不要同时启用；现有仓库配置和 Git hooks 可能需要检查。'
+      );
+    }
+
     // Main-panel page: full-height scroll; Settings section: inline.
     function PanelPage(props) {
       return h(
         'div',
         { style: { height: '100%', overflowY: 'auto', display: 'flex', justifyContent: 'center' } },
-        h('div', { style: { width: '100%' } }, h(Panel, { ...props, showBack: true }))
+        h('div', { style: { width: '100%' } }, h(MigrationBanner), h(Panel, { ...props, showBack: true }))
       );
     }
     function PanelSection(props) {
-      return h('div', null, h(Panel, { ...props, showBack: false }));
+      return h('div', null, h(MigrationBanner), h(Panel, { ...props, showBack: false }));
     }
 
     // Sidebar icon (ownerProps: { size, active }) — the finalized glyph (4B).

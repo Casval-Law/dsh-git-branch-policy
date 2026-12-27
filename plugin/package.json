@@ -1,6 +1,6 @@
 {
   "name": "dsh-git-branch-spec",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": false,
   "type": "module",
   "description": "A task-driven Git branching model specification and automation plugin for DSH.",
@@ -30,7 +30,7 @@
   ],
   "engines": {
     "node": ">=24.22.3",
-    "dsh": ">=0.3.0-rc.2 <0.4.0"
+    "dsh": ">=0.3.0-rc.2 <0.5.0"
   },
   "publishConfig": {
     "access": "public"

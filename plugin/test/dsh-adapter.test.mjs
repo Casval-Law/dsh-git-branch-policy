@@ -61,13 +61,14 @@ test('dsh adapter is a no-op when optional services are absent', async () => {
   assert.equal(typeof a.addPromptSection({}), 'function');
 });
 
-test('semver range: engines.dsh covers 0.3.0-rc.2 but not 0.4.0 or older rc', () => {
-  const range = '>=0.3.0-rc.2 <0.4.0';
+test('semver range covers DSH 0.3 and 0.4 but excludes 0.5', () => {
+  const range = '>=0.3.0-rc.2 <0.5.0';
   assert.equal(satisfiesRange('0.3.0-rc.2', range), true);
   assert.equal(satisfiesRange('0.3.0', range), true);
   assert.equal(satisfiesRange('0.4.0-alpha.1', range), true);
   assert.equal(satisfiesRange('0.3.0-rc.1', range), false);
-  assert.equal(satisfiesRange('0.4.0', range), false);
+  assert.equal(satisfiesRange('0.4.0', range), true);
+  assert.equal(satisfiesRange('0.5.0', range), false);
   assert.equal(parseSemver('nope'), null);
   assert.equal(compareSemver('0.3.0-rc.2', '0.3.0'), -1);
   assert.equal(pickLatestDshTag(['dsh-v0.3.0-rc.1', 'dsh-v0.3.0-rc.2', 'v9.0.0']), 'dsh-v0.3.0-rc.2');
@@ -79,7 +80,7 @@ test('check-dsh-compat CLI exits 0 for the covered tag and 1 for a newer one', (
   const ok = spawnSync(process.execPath, [cli, '--latest', 'dsh-v0.3.0-rc.2'], { encoding: 'utf8' });
   assert.equal(ok.status, 0);
   assert.match(ok.stdout, /OK/);
-  const bad = spawnSync(process.execPath, [cli, '--latest', 'dsh-v0.4.0'], { encoding: 'utf8' });
+  const bad = spawnSync(process.execPath, [cli, '--latest', 'dsh-v0.5.0'], { encoding: 'utf8' });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /FAIL/);
 });

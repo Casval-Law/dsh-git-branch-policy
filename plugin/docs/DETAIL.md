@@ -12,6 +12,9 @@
 
 [![npm 版本](https://img.shields.io/npm/v/dsh-git-branch-spec.svg?label=version&color=B56C43)](https://www.npmjs.com/package/dsh-git-branch-spec) [![npm 月下载量](https://img.shields.io/npm/dm/dsh-git-branch-spec.svg?label=downloads&color=8A674F)](https://www.npmjs.com/package/dsh-git-branch-spec) [![CI](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml) [![GitHub 星标数](https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-spec.svg?label=stars&color=3B77A1)](https://github.com/Casval-Law/dsh-git-branch-spec/stargazers) [![MIT 许可证](https://img.shields.io/badge/license-MIT-478164.svg)](https://github.com/Casval-Law/dsh-git-branch-spec/blob/main/LICENSE) [![支持的 DSH 版本：>=0.3.0-rc.2 <0.4.0](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe)](https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions)
 
+> **迁移提示：** 此包为旧版，请迁移至 `dsh-git-branch-policy`。启用新版前先停用旧版，切勿同时启用；请检查既有仓库配置与 Git hooks，迁移不会自动完成。旧版仍只支持其声明的 DSH 版本。
+
+
 ---
 
 
@@ -65,7 +68,7 @@
 dsh plugin --profile web add dsh-git-branch-spec@latest
 ```
 
-安装后重启对应 DSH 实例；桌面版可使用插件管理界面。需要 DSH `>=0.3.0-rc.2 <0.4.0` 与 Node.js `>=24.22.3`；其他安装方式见[安装](#安装)。
+安装后重启对应 DSH 实例；桌面版可使用插件管理界面。需要 DSH `>=0.3.0-rc.2 <0.5.0` 与 Node.js `>=24.22.3`；其他安装方式见[安装](#安装)。
 
 
 
@@ -268,7 +271,7 @@ dsh plugin --profile web update dsh-git-branch-spec@latest
 
 ## 兼容性与数据
 
-- **兼容范围**：`plugin/package.json` 的 `engines.dsh` 声明 `>=0.3.0-rc.2 <0.4.0`，`engines.node` 声明 `>=24.22.3`；当前已适配 DSH 0.3.0-rc.2。所有 DSH 宿主接口调用集中在 **DSH 适配层**（`plugin/src/dsh-adapter.js` 与 `plugin/client.js` 的 `createClientDshAdapter`），DSH 升级时只改这一层。
+- **兼容范围**：`plugin/package.json` 的 `engines.dsh` 声明 `>=0.3.0-rc.2 <0.5.0`，`engines.node` 声明 `>=24.22.3`；当前已适配 DSH 0.3.0-rc.2。所有 DSH 宿主接口调用集中在 **DSH 适配层**（`plugin/src/dsh-adapter.js` 与 `plugin/client.js` 的 `createClientDshAdapter`），DSH 升级时只改这一层。
 - **预编译核心**：npm 包内含 win-x64 的 Rust sidecar（`plugin/bin/dsh-git-branch-spec-core.exe`）；其它平台需按「开发与验证」重新编译。发布到 npm 的包是 `plugin/` 目录，`plugin/bin` 不随 git 提交但会打进 npm 包。
 - **版本号**：单一来源是 `plugin/package.json` 的 `version`，由 `scripts/sync-version.mjs` 同步到根 `package.json`、`plugin/client.js` 的 `VERSION` 与 `CONTRIBUTING.md` 状态行；`npm run check:version` 校验不漂移。完整面板显示的是插件版本，sidecar 核心版本仅作为 `/capabilities` 的 `coreVersion` 供诊断。
 - **本地数据**：模型记录在 `<repo>/.dsh/config/dsh-git-branch-spec/branch-model.json`，暂不提交白名单在同目录 `keep-uncommitted.json`；二者均只写入仓库本地并被 `.git/info/exclude` 排除。入口位置存 `localStorage`。
