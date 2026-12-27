@@ -12,7 +12,7 @@
 
 [![npm 版本](https://img.shields.io/npm/v/dsh-git-branch-spec.svg?label=version&color=B56C43)](https://www.npmjs.com/package/dsh-git-branch-spec) [![npm 月下载量](https://img.shields.io/npm/dm/dsh-git-branch-spec.svg?label=downloads&color=8A674F)](https://www.npmjs.com/package/dsh-git-branch-spec) [![CI](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml) [![GitHub 星标数](https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-spec.svg?label=stars&color=3B77A1)](https://github.com/Casval-Law/dsh-git-branch-spec/stargazers) [![MIT 许可证](https://img.shields.io/badge/license-MIT-478164.svg)](https://github.com/Casval-Law/dsh-git-branch-spec/blob/main/LICENSE) [![支持的 DSH 版本：>=0.3.0-rc.2 <0.4.0](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe)](https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions)
 
-> **迁移提示：** 此包为旧版，请迁移至 `dsh-git-branch-policy`。启用新版前先停用旧版，切勿同时启用；请检查既有仓库配置与 Git hooks，迁移不会自动完成。旧版仍只支持其声明的 DSH 版本。
+> **迁移提示：** 此包为旧版，请迁移至 `dsh-git-branch-policy`。启用新版前先停用旧版，切勿同时启用；在新版中逐个打开仓库并检查配置与提交保护，再卸载旧包。旧版仍只支持其声明的 DSH 版本。
 
 
 ---

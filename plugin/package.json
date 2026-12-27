@@ -11,12 +11,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Casval-Law/dsh-git-branch-spec.git",
+    "url": "git+https://github.com/Casval-Law/dsh-git-branch-policy.git",
     "directory": "plugin"
   },
-  "homepage": "https://github.com/Casval-Law/dsh-git-branch-spec#readme",
+  "homepage": "https://github.com/Casval-Law/dsh-git-branch-policy#readme",
   "bugs": {
-    "url": "https://github.com/Casval-Law/dsh-git-branch-spec/issues"
+    "url": "https://github.com/Casval-Law/dsh-git-branch-policy/issues"
   },
   "keywords": [
     "dsh",

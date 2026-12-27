@@ -12,7 +12,7 @@ Four mainstream branch models · Task-driven · Automated management
 
 [![npm version](https://img.shields.io/npm/v/dsh-git-branch-spec.svg?label=version&color=B56C43)](https://www.npmjs.com/package/dsh-git-branch-spec) [![npm monthly downloads](https://img.shields.io/npm/dm/dsh-git-branch-spec.svg?label=downloads&color=8A674F)](https://www.npmjs.com/package/dsh-git-branch-spec) [![CI](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-spec.svg?label=stars&color=3B77A1)](https://github.com/Casval-Law/dsh-git-branch-spec/stargazers) [![MIT license](https://img.shields.io/badge/license-MIT-478164.svg)](https://github.com/Casval-Law/dsh-git-branch-spec/blob/main/LICENSE) [![Supported DSH versions: >=0.3.0-rc.2 <0.4.0](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe)](https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions)
 
-> **Migration notice:** This is the legacy package; migrate to `dsh-git-branch-policy`. Disable the old plugin before enabling the new one; do not enable both. Review existing repository configuration and Git hooks, which are not migrated automatically. The legacy package remains limited to its declared DSH versions.
+> **Migration notice:** This is the legacy package; migrate to `dsh-git-branch-policy`. Disable the old plugin before enabling the new one; do not enable both. Open each repository in the new plugin and verify its configuration and commit protection before removing the old package. The legacy package remains limited to its declared DSH versions.
 
 
 ---
