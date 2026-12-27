@@ -13,6 +13,8 @@ import { registerTool } from '../src/tool.js';
 function makeRepo() {
   const dir = mkdtempSync(join(tmpdir(), 'gbs-service-test-'));
   execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'Test'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: dir });
   writeFileSync(join(dir, 'README.md'), 'hello\n');
   execFileSync('git', ['add', '-A'], { cwd: dir });
   execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'init'], { cwd: dir });
