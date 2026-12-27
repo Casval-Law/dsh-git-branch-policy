@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="./plugin/icon.svg" width="56" height="56" alt="dsh-git-branch-spec icon" />
-  <h1>dsh-git-branch-spec</h1>
+  <img src="./plugin/icon.svg" width="56" height="56" alt="dsh-git-branch-policy icon" />
+  <h1>dsh-git-branch-policy</h1>
   <p><strong>Git 分支规范化 —— 高效优雅地管理仓库</strong></p>
   <p>面向 DSH 的任务驱动型 Git 分支模型规范与自动化插件。</p>
   <p>四种主流分支模型 · 任务驱动 · 自动化管理</p>
@@ -9,22 +9,23 @@
     <a href="./README.en.md"><img src="https://img.shields.io/badge/lang-English-3771A4.svg" alt="English" /></a>
   </p>
   <p>
-    <a href="https://www.npmjs.com/package/dsh-git-branch-spec"><img src="https://img.shields.io/npm/v/dsh-git-branch-spec.svg?label=version&amp;color=B56C43" alt="npm 版本" /></a>
-    <a href="https://www.npmjs.com/package/dsh-git-branch-spec"><img src="https://img.shields.io/npm/dm/dsh-git-branch-spec.svg?label=downloads&amp;color=8A674F" alt="npm 月下载量" /></a>
-    <a href="https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml"><img src="https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="https://github.com/Casval-Law/dsh-git-branch-spec/stargazers"><img src="https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-spec.svg?label=stars&amp;color=3B77A1" alt="GitHub 星标数" /></a>
+    <a href="https://www.npmjs.com/package/dsh-git-branch-policy"><img src="https://img.shields.io/npm/v/dsh-git-branch-policy.svg?label=version&amp;color=B56C43" alt="npm 版本" /></a>
+    <a href="https://www.npmjs.com/package/dsh-git-branch-policy"><img src="https://img.shields.io/npm/dm/dsh-git-branch-policy.svg?label=downloads&amp;color=8A674F" alt="npm 月下载量" /></a>
+    <a href="https://github.com/Casval-Law/dsh-git-branch-policy/actions/workflows/ci.yml"><img src="https://github.com/Casval-Law/dsh-git-branch-policy/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://github.com/Casval-Law/dsh-git-branch-policy/stargazers"><img src="https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-policy.svg?label=stars&amp;color=3B77A1" alt="GitHub 星标数" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-478164.svg" alt="MIT 许可证" /></a>
-    <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img src="https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe" alt="支持的 DSH 版本：&gt;=0.3.0-rc.2 &lt;0.4.0" /></a>
+    <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img src="https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe" alt="支持的 DSH 版本：&gt;=0.3.0-rc.2 &lt;0.5.0" /></a>
   </p>
 </div>
 
+> **项目改名说明**：本仓库原名 `dsh-git-branch-spec`，现已更名为 **`dsh-git-branch-policy`**。旧仓库（github.com/Casval-Law/dsh-git-branch-spec）与旧 npm 包（`dsh-git-branch-spec`）**已弃用**，请改用新仓库（github.com/Casval-Law/dsh-git-branch-policy）与新包（npm 包 `dsh-git-branch-policy`）。旧包保留一个带迁移指引的 `0.1.7` 最终版本；仓库改名后旧地址自动重定向到新仓库。
 
 
 ---
 
 
 
-**Git 分支规范（dsh-git-branch-spec）** 是适用于 DeepSeek Harness 的社区插件：为仓库选择 git-flow / GitHub Flow / GitLab Flow / trunk-based 之一，插件按该模型 **任务驱动式维护** 仓库分支——打开时自愈配置，用户发出任务后规划分支，可合并时提示你确认。
+**Git 分支规范（dsh-git-branch-policy）** 是适用于 DeepSeek Harness 的社区插件：为仓库选择 git-flow / GitHub Flow / GitLab Flow / trunk-based 之一，插件按该模型 **任务驱动式维护** 仓库分支——打开时自愈配置，用户发出任务后规划分支，可合并时提示你确认。
 
 后端使用 Rust sidecar（移植自 [git-flow-next](https://github.com/gittower/git-flow-next) 与 [Git Town](https://github.com/gittower/git-town)），前端使用 JS 编写 DSH 面板；
 
@@ -67,13 +68,15 @@
 
 
 
+> **旧包用户迁移**：安装新包后，先在插件管理中停用旧包，再启用新包。对各仓库打开一次新版面板，确认模型与提交保护正常后，再卸载旧包。请勿同时启用两个版本。
+
 ## 快速安装
 
 ```sh
-dsh plugin --profile web add dsh-git-branch-spec@latest
+dsh plugin --profile web add dsh-git-branch-policy@latest
 ```
 
-安装后重启对应 DSH 实例；桌面版可使用插件管理界面。需要 DSH `>=0.3.0-rc.2 <0.4.0` 与 Node.js `>=24.22.3`；其他安装方式见[安装](#安装)。
+安装后重启对应 DSH 实例；桌面版可使用插件管理界面。需要 DSH `>=0.3.0-rc.2 <0.5.0` 与 Node.js `>=24.22.3`；其他安装方式见[安装](#安装)。
 
 
 
@@ -153,14 +156,14 @@ dsh plugin --profile web add dsh-git-branch-spec@latest
 
 - **中英双语界面**：内置简体中文与英文，跟随 DSH 当前界面语言（默认即系统语言）；中文显示中文界面，英文或其它非中文显示英文界面，不提供手动语言开关。Agent 工具描述与返回、技能、提示词段、ask 选项与错误消息也提供中英双语；面板切换语言即时更新，Agent 侧静态文案在重载插件或重启后生效。
 - **四种模型可选**：git-flow、GitHub Flow、GitLab Flow、trunk-based；模型介绍内含可折叠分支规则表（分支类型 / 从哪来 / 合到哪 / 能改什么 / 保留多久）。
-- **当前模型有权威记录**：写在仓库本地 `.dsh/config/dsh-git-branch-spec/branch-model.json`（可读 JSON，不入库、被 `.git/info/exclude` 排除），能精确区分 trunk-based 与 GitHub Flow。
+- **当前模型有权威记录**：写在仓库本地 `.dsh/config/dsh-git-branch-policy/branch-model.json`（可读 JSON，不入库、被 `.git/info/exclude` 排除），能精确区分 trunk-based 与 GitHub Flow。
 - **打开即自愈**：打开面板 / 小窗时自动识别或采纳现有配置、修复配置漂移、补建模型必需的长期分支（git-flow 的 `develop`、GitLab Flow 的 `staging` / `production`），并审计分支命名。
-- **任务驱动，不猜用户意图**：用户发出任务后， Agent 先调用 `git_branch_model` 的 `task-plan` 规划分支；恰好一条候选明显对应就复用，任务能明确映射到唯一类型且能提炼名称就新建；有把握自动建 / 切并告知，类型有歧义、存在多个同等候选或任务不明确时才提问。插件不监听文件改动，不会因文件变化自行建分支。
+- **任务驱动，不猜用户意图**：用户发出任务后， Agent 先调用 `git_branch_policy` 的 `task-plan` 规划分支；恰好一条候选明显对应就复用，任务能明确映射到唯一类型且能提炼名称就新建；有把握自动建 / 切并告知，类型有歧义、存在多个同等候选或任务不明确时才提问。插件不监听文件改动，不会因文件变化自行建分支。
 - **分支预览与切换预检**：完整面板与输入框小窗列出本地分支及角色、起点、合并目标、领先 / 落后与最近提交；切换前先预检，会被目标分支覆盖的本地改动会逐个列出，并给出「先提交再切换」「暂存并切换」「取消」三条出路；暂存后若恢复冲突，改动原样留在 stash 并提示。
 - **可合并时确认，本地完成**：topic 分支与父分支可无冲突合并时提示「合并到 X」，二次确认框列出仓库提交情况；确认后只在本地合并，不推送、不删除已合并分支（被合并分支保留并标注「已合并」）；未提交项可逐项「纳入暂不提交」白名单，仅未提交项会拦住合并。
 - **分支健康与一键清理**：分支卡顶部汇总「N 个分支 · M 条已合并可清理 · K 条任务分支有未合并提交」，可一次清理已合并的 topic 分支（先列名单确认，只删本地分支，不碰长期分支）；重命名、删除等操作同样先确认，删除未合并分支会二次提示不可逆。
-- **Agent 协同与提交保护**：注册 `git_branch_model` 工具、`git-branch-spec` 技能与提示词；应用模型后在仓库 `.git/hooks` 安装提交保护（`pre-commit` 管直接提交、`commit-msg` 管合并），按模型策略拦截长期分支直接提交与不合规合并，并提示应合到哪条分支或如何临时绕过（`DSH_GIT_BRANCH_SPEC_BYPASS=1` 或 `--no-verify`）；trunk-based 允许直接提交 `main`；原有设置会备份并在之后继续执行，停用模型可完整还原。
-- **版本升级建议**：任务完成、准备合并时，`git_branch_model` 的 `merge-status` 在 `versionAdvice` 中给出当前版本、建议版本与依据；首次先按 `versionAdvice.choices` 询问用户选择版本规则（严格语义化 / 语义化并始终升级 / 始终只升 patch / 不自动建议），用户批准后保存到仓库本地 `.dsh/config/dsh-git-branch-spec/version-policy.json`，之后按该规则提示；插件只给建议，不会未经确认自动改版本号。
+- **Agent 协同与提交保护**：注册 `git_branch_policy` 工具、`git-branch-policy` 技能与提示词；应用模型后在仓库 `.git/hooks` 安装提交保护（`pre-commit` 管直接提交、`commit-msg` 管合并），按模型策略拦截长期分支直接提交与不合规合并，并提示应合到哪条分支或如何临时绕过（`DSH_GIT_BRANCH_SPEC_BYPASS=1` 或 `--no-verify`）；trunk-based 允许直接提交 `main`；原有设置会备份并在之后继续执行，停用模型可完整还原。
+- **版本升级建议**：任务完成、准备合并时，`git_branch_policy` 的 `merge-status` 在 `versionAdvice` 中给出当前版本、建议版本与依据；首次先按 `versionAdvice.choices` 询问用户选择版本规则（严格语义化 / 语义化并始终升级 / 始终只升 patch / 不自动建议），用户批准后保存到仓库本地 `.dsh/config/dsh-git-branch-policy/version-policy.json`，之后按该规则提示；插件只给建议，不会未经确认自动改版本号。
 - **可逆与安全边界**：面板与小窗都提供「停用分支模型」，只清除插件配置与模型记录，不删分支、不提交改动；所有仓库操作只在本机完成，不推送、不建远端。
 
 界面上的分支列表、健康摘要、合并提示与运行结果都来自本地仓库的实时读取，不是预设示意；模型记录与暂不提交白名单只写入仓库本地配置，不会随仓库提交。未纳入管理的分支放行但会标记。
@@ -175,25 +178,25 @@ dsh plugin --profile web add dsh-git-branch-spec@latest
 
 ### 在 DeepSeek Harness 中安装（网页版 / 桌面版）（推荐）：
 
-在 **Add plugin** 向导中搜索 `dsh-git-branch-spec`，点击 **Install**。安装即含预编译 Rust 核心（win-x64），无需构建。桌面版也可以使用插件管理界面安装。
+在 **Add plugin** 向导中搜索 `dsh-git-branch-policy`，点击 **Install**。安装即含预编译 Rust 核心（win-x64），无需构建。桌面版也可以使用插件管理界面安装。
 
 | 深色模式 | 浅色模式 |
 |:---:|:---:|
-| [![深色模式桌面端「添加插件」弹窗：输入 dsh-git-branch-spec 并选择安装源](./docs/images/zh/desktop-install-dark.png)](./docs/images/zh/desktop-install-dark.png) | [![浅色模式桌面端「添加插件」弹窗：同一安装界面](./docs/images/zh/desktop-install-light.png)](./docs/images/zh/desktop-install-light.png) |
+| [![深色模式桌面端「添加插件」弹窗：输入 dsh-git-branch-policy 并选择安装源](./docs/images/zh/desktop-install-dark.png)](./docs/images/zh/desktop-install-dark.png) | [![浅色模式桌面端「添加插件」弹窗：同一安装界面](./docs/images/zh/desktop-install-light.png)](./docs/images/zh/desktop-install-light.png) |
 
-桌面端在「添加插件」弹窗输入 `dsh-git-branch-spec`，选择安装源（如「中国大陆镜像源」）后点击 **安装**。
+桌面端在「添加插件」弹窗输入 `dsh-git-branch-policy`，选择安装源（如「中国大陆镜像源」）后点击 **安装**。
 
 ### 使用 `dsh` CLI 安装：
 
 ```sh
 # 安装最新版到 Web profile
-dsh plugin --profile web add dsh-git-branch-spec@latest
+dsh plugin --profile web add dsh-git-branch-policy@latest
 
 # 或安装固定版本（当前已发布 0.1.3）
-dsh plugin --profile web add dsh-git-branch-spec@0.1.3
+dsh plugin --profile web add dsh-git-branch-policy@0.1.3
 
 # 更新到最新版
-dsh plugin --profile web update dsh-git-branch-spec@latest
+dsh plugin --profile web update dsh-git-branch-policy@latest
 ```
 
 安装或更新后重启对应 DSH 实例。
@@ -219,7 +222,7 @@ dsh plugin --profile web update dsh-git-branch-spec@latest
 | 输入框左侧 **分支图标** 按钮 | 打开小窗：查看状态 / 当前模型、选择并应用或转换模型、预览并切换分支、手动新建分支、打开完整面板 |
 | 侧边栏 **Git 分支规范** 图标 | 打开完整面板（入口展示位置可切换：两边显示 / 仅侧边栏 / 仅设置） |
 | **设置 → Git 分支规范** | 完整面板 |
-| Agent 工具 `git_branch_model` | task-plan / create / switch / rename / delete / merge / merge-status / version-policy / detect / select / audit / run / ensure-branch |
+| Agent 工具 `git_branch_policy` | task-plan / create / switch / rename / delete / merge / merge-status / version-policy / detect / select / audit / run / ensure-branch |
 
 ### 第一次使用
 
@@ -238,7 +241,7 @@ dsh plugin --profile web update dsh-git-branch-spec@latest
 
 ### 任务驱动的分支管理
 
-- 触发：**用户发出任务后**， Agent 先调用 `git_branch_model` 的 `action=task-plan`（带任务描述），拿到当前分支、未合并的候选分支、以及建议的类型与名称。插件不再监听文件改动、不会自行建分支。
+- 触发：**用户发出任务后**， Agent 先调用 `git_branch_policy` 的 `action=task-plan`（带任务描述），拿到当前分支、未合并的候选分支、以及建议的类型与名称。插件不再监听文件改动、不会自行建分支。
 - 有把握就直接做并告知：恰好一条候选明显对应任务就切过去；任务能明确映射到唯一类型且能提炼出名称就新建并切过去。
 - 拿不准才问：类型有歧义、无法从任务提炼名称、存在多个同等候选、或没有候选且任务不明确时， Agent 用提问工具让你选。
 - 合并：topic 分支可无冲突合并到父分支时提示，确认后本地合并（不 push、**不删分支**——被合并的分支保留并标注「已合并」，需要时可显式删除）；删除分支需确认，未合并的会二次提示不可逆。
@@ -247,7 +250,7 @@ dsh plugin --profile web update dsh-git-branch-spec@latest
 - 刷新：分支切换 / 新建 / 重命名 / 删除 / 合并后，输入框 chip 与小窗会立即同步；完整面板的分支卡标题行右侧有「刷新」按钮，可随时重读当前仓库的分支、模型与合并状态；窗口重新获得焦点或变为可见时，完整面板与小窗都会自动刷新（覆盖终端里 `git switch` 等外部操作）。
 - 提交保护：应用模型后，插件按「该分支所属类型的策略」在仓库 `.git/hooks` 安装提交保护（`pre-commit` 管直接提交、`commit-msg` 管合并）。长期分支直接提交、以及不在合流规则内的合并（如 git-flow 里 feature 直接合 main）都会被拒绝，并提示应合到哪条分支或如何临时绕过（`DSH_GIT_BRANCH_SPEC_BYPASS=1` 或 `--no-verify`）。trunk-based 允许直接提交 main；未纳入管理的分支放行但会标记。原有设置会备份并在之后继续执行，停用模型可完整还原。
 - 一键迁移：当前在长期分支且有未提交改动时，面板与小窗都提供「迁移到新分支」，把改动（可选连同未推送提交）带到新临时分支，主分支恢复干净。
-- 记录：当前模型记录在 `.dsh/config/dsh-git-branch-spec/branch-model.json`，不随仓库提交。
+- 记录：当前模型记录在 `.dsh/config/dsh-git-branch-policy/branch-model.json`，不随仓库提交。
 
 ### 非 git 目录
 
@@ -264,7 +267,7 @@ dsh plugin --profile web update dsh-git-branch-spec@latest
 | 自动维护 | 应用模型后启用 | 打开面板 / 小窗时自愈配置、审计命名并补建模型必需的长期分支 |
 | 提交保护 | 应用模型后安装 | 写入仓库 `.git/hooks/pre-commit` 与 `commit-msg`；停用模型会移除受管设置并还原原有设置 |
 
-入口位置保存在浏览器 / 桌面端 `localStorage`（键 `dsh-git-branch-spec.entryLocation`）；分支模型记录、暂不提交白名单保存在仓库本地 `.dsh/config/dsh-git-branch-spec/`。面板不会推送、不会自动提交，也不会删除未经确认的分支。
+入口位置保存在浏览器 / 桌面端 `localStorage`（键 `dsh-git-branch-policy.entryLocation`）；分支模型记录、暂不提交白名单保存在仓库本地 `.dsh/config/dsh-git-branch-policy/`。面板不会推送、不会自动提交，也不会删除未经确认的分支。
 
 界面语言无需设置：插件跟随 DSH 当前界面语言（默认系统语言），中文显示中文界面，英文或其它非中文显示英文界面；切换 DSH 语言后面板即时更新，Agent 侧静态文案在重载插件或重启后生效。
 
@@ -276,10 +279,10 @@ dsh plugin --profile web update dsh-git-branch-spec@latest
 
 ## 兼容性与数据
 
-- **兼容范围**：`plugin/package.json` 的 `engines.dsh` 声明 `>=0.3.0-rc.2 <0.4.0`，`engines.node` 声明 `>=24.22.3`；当前已适配 DSH 0.3.0-rc.2。所有 DSH 宿主接口调用集中在 **DSH 适配层**（`plugin/src/dsh-adapter.js` 与 `plugin/client.js` 的 `createClientDshAdapter`），DSH 升级时只改这一层。
-- **预编译核心**：npm 包内含 win-x64 的 Rust sidecar（`plugin/bin/dsh-git-branch-spec-core.exe`）；其它平台需按「开发与验证」重新编译。发布到 npm 的包是 `plugin/` 目录，`plugin/bin` 不随 git 提交但会打进 npm 包。
+- **兼容范围**：`plugin/package.json` 的 `engines.dsh` 声明 `>=0.3.0-rc.2 <0.5.0`，`engines.node` 声明 `>=24.22.3`；当前已适配并在 DSH 0.4.0-rc.1 隔离环境实跑验证。所有 DSH 宿主接口调用集中在 **DSH 适配层**（`plugin/src/dsh-adapter.js` 与 `plugin/client.js` 的 `createClientDshAdapter`），DSH 升级时只改这一层。
+- **预编译核心**：npm 包内含 win-x64 的 Rust sidecar（`plugin/bin/dsh-git-branch-policy-core.exe`）；其它平台需按「开发与验证」重新编译。发布到 npm 的包是 `plugin/` 目录，`plugin/bin` 不随 git 提交但会打进 npm 包。
 - **版本号**：单一来源是 `plugin/package.json` 的 `version`，由 `scripts/sync-version.mjs` 同步到根 `package.json`、`plugin/client.js` 的 `VERSION` 与 `CONTRIBUTING.md` 状态行；`npm run check:version` 校验不漂移。完整面板显示的是插件版本，sidecar 核心版本仅作为 `/capabilities` 的 `coreVersion` 供诊断。
-- **本地数据**：模型记录在 `<repo>/.dsh/config/dsh-git-branch-spec/branch-model.json`，暂不提交白名单在同目录 `keep-uncommitted.json`；二者均只写入仓库本地并被 `.git/info/exclude` 排除。入口位置存 `localStorage`。
+- **本地数据**：模型记录在 `<repo>/.dsh/config/dsh-git-branch-policy/branch-model.json`，暂不提交白名单在同目录 `keep-uncommitted.json`；二者均只写入仓库本地并被 `.git/info/exclude` 排除。入口位置存 `localStorage`。
 - **提交保护**：应用模型后在 `<repo>/.git/hooks/pre-commit` 与 `commit-msg` 安装受管设置；原有设置会备份并在之后继续执行。停用分支模型（`clearModel`）会移除受管设置并还原原有设置；卸载插件前建议先在面板停用模型。
 - **无网络副作用**：插件运行时不需要联网，不发起网络请求、不推送、不创建远端；合并只在本地进行。卸载插件不会自动清除 `localStorage` 偏好，需要时可手动清理或重新安装覆盖。
 - **界面语言**：客户端通过 DSH `ctx.locale` 读取当前界面语言，中文（`zh` / `zh-*`）显示简体中文，其余语言回退英文；宿主侧（Agent 工具、技能、提示词与返回消息）优先读取 DSH 设置中的语言偏好，其次 `DSH_LANG` / `LC_ALL` / `LC_MESSAGES` / `LANG` 与系统区域设置，同样仅中文映射 `zh`，其余映射 `en`。
@@ -313,7 +316,7 @@ dsh plugin --profile web update dsh-git-branch-spec@latest
 卸载前如需清理仓库里的提交保护与模型记录，先在面板点「停用分支模型」；然后执行：
 
 ```sh
-dsh plugin --profile web remove dsh-git-branch-spec
+dsh plugin --profile web remove dsh-git-branch-policy
 ```
 
 重启对应实例；桌面版可使用插件管理界面。无需删除整个 DSH profile。
@@ -335,7 +338,7 @@ npm run check:coverage     # 移植覆盖/溯源守卫
 npm run check:ui-state     # UI 瞬态状态契约
 npm run check:async-stale  # 异步请求过期守卫
 npm run check:version      # 版本号单一来源一致
-node scripts/check-dsh-compat.mjs --latest dsh-v0.3.0-rc.2  # DSH 兼容检查（可省略 --latest 使用 GitHub Releases 最新 dsh-v* 标签）
+node scripts/check-dsh-compat.mjs --latest dsh-v0.4.0-rc.1  # DSH 兼容检查（可省略 --latest 使用 GitHub Releases 最新 dsh-v* 标签）
 node plugin/scripts/setup.mjs  # 安装自检（node/git/sidecar）
 node scripts/build-core.mjs    # 编译并复制 win-x64 sidecar 到 plugin/bin
 ```

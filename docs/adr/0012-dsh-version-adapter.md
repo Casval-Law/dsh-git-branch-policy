@@ -7,7 +7,7 @@
 ## Decision
 
 - **DSH 适配层**：host 侧 `plugin/src/dsh-adapter.js` 的 `createDshAdapter(ctx)` 是唯一接触 DSH 宿主接口的对象（tool/command/web route/skill/prompt 注册、workingDirectory、worktrees、workspaceRegistry、effect）；client 侧 `plugin/client.js` 的 `createClientDshAdapter(ctx)` 收口 `ctx.effect`、`uiWorkspace.pickDirectory`、`layout.selectPanel`、`ctx.slots.inject/register`（`window.__ModuleLoader__` 入口属边界）。业务代码不直接写 `ctx.*`。适配层纯透传，不做版本探测。
-- **兼容声明**：`plugin/package.json` 的 `engines.dsh` 写 `>=0.3.0-rc.2 <0.4.0`；仅支持 0.3.0-rc.2 及以上，不保留 0.2.2-rc.5 双轨。`engines.node` 同步 `>=24.22.3`，ci.yml / release.yml 的 node-version 都是 `24.22.3`。
+- **兼容声明**：`plugin/package.json` 的 `engines.dsh` 写 `>=0.3.0-rc.2 <0.5.0`；覆盖 0.3.0-rc.2 起的 0.3 与 0.4 系列，不绑定具体版本，不保留 0.2.2-rc.5 双轨。0.4 移除了 `Workspace.path` 与 `directory`，`listWorkspacePaths` 改为优先调用 `workspaceRegistry.environments.mainDirectory(w.defaultEnvironmentId)`（找不到环境时回退旧字段并逐项捕获异常），已在独立安装的 DSH 0.4.0-rc.1 实例上实跑验证。`engines.node` 同步 `>=24.22.3`，ci.yml / release.yml 的 node-version 都是 `24.22.3`。
 - **版本检查**：`scripts/check-dsh-compat.mjs` 读 `engines.dsh`，拿 GitHub Releases 最新的 `dsh-v*` 标签比对（含 prerelease）；不覆盖就 exit 1。CI 与 release（npm publish 前）都跑；有 GITHUB_TOKEN 走 GitHub API，否则回退 releases.atom。
 - **版本号单一来源**：`plugin/package.json` 的 `version` 是唯一来源，`scripts/sync-version.mjs` 同步根 `package.json`、`plugin/client.js` 的 `VERSION` 与 `CONTRIBUTING.md` 状态行，`--check` 防漂移。
 

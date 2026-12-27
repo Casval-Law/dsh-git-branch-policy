@@ -145,12 +145,12 @@ test('Round 5: help blocks use 「 」 button headings, blank-line gaps, and no 
   assert.match(src, /h\(TipGroup, \{ label: '切换', tip: BTN_TIPS\.switch, first: !cleanupVisible \}\)/);
   assert.match(src, /h\(TipGroup, \{ label: '纳入暂不提交', tip: BTN_TIPS\.keepUncommitted, first: true \}\)/);
   assert.match(src, /const CONVERT_TIPS = \{/);
-  assert.ok(src.includes("影响: '按新模型补建长期分支。\\n仅修改配置与分支引用。'"));
-  assert.ok(src.includes("功能: '插件将自动建立相关分支。\\n如需自行创建，请依次选择分支类型、填写分支名称并点击开始。'"));
+  assert.ok(src.includes("影响: '应用前会先预览长期分支补建与改名建议，确认后才执行。'"));
+  assert.ok(src.includes("功能: '可先预览仓库改造，再决定是否建立缺失分支。'"));
   assert.doesNotMatch(src, /h\('div', null, '影响：按新模型补建长期分支。'\)/);
   assert.doesNotMatch(src, /h\('div', null, '功能：需自建时/);
   assert.doesNotMatch(src, /h\('div', null, '边界：点击不会立即生效。'\)\)/);
-  assert.equal((src.match(/tip: CONVERT_TIPS/g) || []).length, 2);
+  assert.equal((src.match(/tip: CONVERT_TIPS/g) || []).length, 1);
 });
 
 test('Round 5: 说明文案分类词统一 600 字重（TipText）', () => {

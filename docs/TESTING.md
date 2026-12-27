@@ -8,9 +8,9 @@
 1. **测试仓库必须放在 DSH 可写工作区内**（这是实测限制）：sidecar 以插件目录下的 exe 运行，对**工作区外**目录写 `.git/config` 会报 `Permission denied`（`git config --remove-section`/`--local` 失败）。因此请在**当前工作区内**建独立子目录测试，例如本仓库下的 `.scratch/gbs-test-001`（`.scratch/` 已被 git 忽略，测后删除即可）；不要用 `D:\tmp` 之类工作区外路径。**也绝不要用插件仓库根目录本身**（会污染插件仓库）。
 2. 在该目录启动 DSH 会话（确保会话 cwd 就是测试仓库）。
 3. 确认插件已重载：输入框左侧有「分支」chip；左侧栏有「Git 分支规范」图标；设置页有同名条目。
-4. 确认 sidecar 存在：`plugin/bin/dsh-git-branch-spec-core.exe`；可跑 `node plugin/scripts/setup.mjs` 自检。
+4. 确认 sidecar 存在：`plugin/bin/dsh-git-branch-policy-core.exe`；可跑 `node plugin/scripts/setup.mjs` 自检。
 
-后文凡写「调用 `git_branch_model`」，指让助手调用该工具；凡写「看小窗」，指点输入框 chip 弹出的浮层。
+后文凡写「调用 `git_branch_policy`」，指让助手调用该工具；凡写「看小窗」，指点输入框 chip 弹出的浮层。
 
 ---
 
@@ -18,7 +18,7 @@
 
 | 编号 | 操作 | 预期 |
 |---|---|---|
-| 1.1 | 调用 `git_branch_model` `action=detect` | 返回 `repo:true`、`currentBranch:"main"`、`gitflow:null`、`gittown.present:false`、`localBranches` 含 main |
+| 1.1 | 调用 `git_branch_policy` `action=detect` | 返回 `repo:true`、`currentBranch:"main"`、`gitflow:null`、`gittown.present:false`、`localBranches` 含 main |
 | 1.2 | 调用 `action=audit` | 返回 `violations:[]`、`branchCount` 为当前分支数 |
 | 1.3 | 打开完整面板 →「① 选择仓库」点「检测」 | 结果区显示仓库为是、当前分支 main |
 | 1.4 | 面板点「分支体检」 | 结果区显示体检分支数与违规数（未应用 git-flow 时通常 0 处违规） |
@@ -31,7 +31,7 @@
 |---|---|---|
 | 2.1 | 看小窗，未应用模型时 | 「当前模型：未应用」；四个模型按钮均非常规主按钮样式；底部「应用」**灰化不可点**；开分支区显示「先应用模型后可在小窗手动新建分支」 |
 | 2.2 | 点「Git Flow」→ 点「应用」 | 首次应用单击即生效；本地出现 `develop` 分支；提示「已应用 Git Flow」；小窗不关闭；Git Flow 按钮变**白底黑字**；当前模型显示「Git Flow（已应用）」 |
-| 2.3 | 查看记录文件 | `.dsh/config/dsh-git-branch-spec/branch-model.json` 存在，`model:"git-flow"`、`longLived:["main","develop"]`、含 `topicBranches`（feature/release/hotfix/support 的前缀、起点、合流目标） |
+| 2.3 | 查看记录文件 | `.dsh/config/dsh-git-branch-policy/branch-model.json` 存在，`model:"git-flow"`、`longLived:["main","develop"]`、含 `topicBranches`（feature/release/hotfix/support 的前缀、起点、合流目标） |
 | 2.4 | 查看 git 忽略 | `.git/info/exclude` 含 `.dsh/config/`；`git status` 看不到该记录文件 |
 | 2.5 | 再点「GitHub Flow」→ 点「应用」 | 出现**二次确认框**，列「预期：清除旧模型配置、写入新模型配置、补建必需的长期分支」与「风险：不删旧分支（develop 变普通分支）、不提交工作区改动」 |
 | 2.6 | 点「确认转换」 | 提示「已转换到 GitHub Flow」；`git config --local --get-regexp '^gitflow\.'` 为空；仓库根 `git-town.toml` 存在；**develop 分支仍在**；记录文件 `model:"github-flow"` |
@@ -48,7 +48,7 @@
 
 ### 3.1 `task-plan` 返回内容
 
-调用 `git_branch_model`，`action=task-plan`，`intent` 填不同任务描述：
+调用 `git_branch_policy`，`action=task-plan`，`intent` 填不同任务描述：
 
 | 编号 | 仓库状态 | intent | 预期 |
 |---|---|---|---|
@@ -79,7 +79,7 @@
 | 3.3.5 | 尝试删除当前分支 / 长期分支（main、develop） | 被拒绝并提示原因 |
 | 3.3.6 | 尝试重命名长期分支 | 被拒绝 |
 | 3.3.7 | 删除/合并/重命名通过工具调用且未带 `confirm:true` | 返回 `needConfirm`，不执行 |
-| 3.3.8 | 调用 `git_branch_model` `action=merge-status`（工作区有未提交改动） | `ready:false, clean:false`；工作区干净且无冲突时 `ready:true` |
+| 3.3.8 | 调用 `git_branch_policy` `action=merge-status`（工作区有未提交改动） | `ready:false, clean:false`；工作区干净且无冲突时 `ready:true` |
 | 3.3.9 | 面板合并 `feature/x` 到 `develop` 成功后 | 面板、chip、重开小窗都显示 `develop`（合并后停在目标分支） |
 | 3.3.10 | 面板/小窗任一分支切换、重命名、删除、新建后 | chip 立即显示新分支，无需切换会话 |
 | 3.3.11 | 在外部终端 `git switch` 后切回窗口 | chip 自动刷新为新分支（window focus） |
@@ -135,7 +135,7 @@ reconcile 在**打开完整面板/小窗**时触发，返回 `adopted / repaired
 
 | 编号 | 操作 | 预期 |
 |---|---|---|
-| 5.1 | 找插件产生的文件 | 只有 `.dsh/config/dsh-git-branch-spec/branch-model.json` 在仓库本地；`git-town.toml` / `.gitflow` 是引擎标准配置，仍在仓库根 |
+| 5.1 | 找插件产生的文件 | 只有 `.dsh/config/dsh-git-branch-policy/branch-model.json` 在仓库本地；`git-town.toml` / `.gitflow` 是引擎标准配置，仍在仓库根 |
 | 5.2 | `git status` | 记录文件不出现（被 `.git/info/exclude` 排除） |
 | 5.3 | 旧路径迁移：手工造一个 `.dsh/config/branch-model.json` → 打开面板 | 自动迁到新子目录并删除旧文件，内容不丢 |
 | 5.4 | `node plugin/scripts/branch-model.mjs status` | 打印记录与新/旧路径状态 |
@@ -148,8 +148,8 @@ reconcile 在**打开完整面板/小窗**时触发，返回 `adopted / repaired
 
 | 编号 | 操作 | 预期 |
 |---|---|---|
-| 6.1 | 在新会话问助手「有哪些 skill」或看技能列表 | 出现 `git-branch-spec` 与 `git-branch-spec-setup` 两个运行时 skill |
-| 6.2 | 观察助手系统提示/行为 | 有静态指引：改代码/提交前先读 `.dsh/config/dsh-git-branch-spec/branch-model.json`、先 `ensure-branch`、拿不准先问用户 |
+| 6.1 | 在新会话问助手「有哪些 skill」或看技能列表 | 出现 `git-branch-policy` 与 `git-branch-policy-setup` 两个运行时 skill |
+| 6.2 | 观察助手系统提示/行为 | 有静态指引：改代码/提交前先读 `.dsh/config/dsh-git-branch-policy/branch-model.json`、先 `ensure-branch`、拿不准先问用户 |
 | 6.3 | 让助手在测试仓库开分支但不给名字 | 先问用户分支名，而不是自己定（同 3.2） |
 
 ---
@@ -159,7 +159,7 @@ reconcile 在**打开完整面板/小窗**时触发，返回 `adopted / repaired
 > 首轮测试后已修复下列 1、2、3；4、5、6 仍为现状。
 
 1. ~~工具 `select` 与 UI「应用」路径不同~~（**已修复**）：`select` 现统一委托 `applyModel`，会做转换清旧配置，不再产生双配置残留。
-2. ~~工具描述过时~~（**已修复**）：`git_branch_model` 的 description 已改为「所有引擎本地移植，无需外部 CLI」。
+2. ~~工具描述过时~~（**已修复**）：`git_branch_policy` 的 description 已改为「所有引擎本地移植，无需外部 CLI」。
 3. **git-flow 转换残留**（**已修复**）：`git config --remove-section gitflow` 只删主段、留下 `[gitflow "branch.x"]` 子段的问题，改为逐键 `--unset-all`，Node 桥与 Rust `remove_section` 均已修。验证：转换后 `git config --local --get-regexp '^gitflow\.'` 应为 0 行。
 4. **trunk-based 与 github-flow 的引擎配置相同**（都是 `[branches] main="main"`）：只有本地记录能区分；换机器首次打开会把 trunk 暂识别为 github-flow，需显式应用一次以写入准确记录。
 5. **非 git-flow 模型的分支体检是占位**：`audit` 的违规检查只覆盖 git-flow 前缀；其它模型下通常 `violations:[]`。
@@ -196,9 +196,9 @@ reconcile 在**打开完整面板/小窗**时触发，返回 `adopted / repaired
 | 编号 | 操作 | 预期 |
 |---|---|---|
 | 10.1 | 在 Desktop 0.3.0-rc.2 装载本插件 | 加载成功；输入框 chip、左侧栏图标、设置页入口都在 |
-| 10.2 | 调 `git_branch_model action=detect` | 正常返回，无报错 |
-| 10.3 | 调 `/api/dsh-git-branch-spec/capabilities` | 匿名可达（不 401）——`auth: 'anonymous'` 已生效 |
-| 10.4 | `node scripts/check-dsh-compat.mjs --latest dsh-v0.3.0-rc.2` | 打印 OK，exit 0 |
+| 10.2 | 调 `git_branch_policy action=detect` | 正常返回，无报错 |
+| 10.3 | 调 `/api/dsh-git-branch-policy/capabilities` | 匿名可达（不 401）——`auth: 'anonymous'` 已生效 |
+| 10.4 | `node scripts/check-dsh-compat.mjs --latest dsh-v0.4.0-rc.1` | 打印 OK，exit 0 |
 | 10.5 | `node scripts/check-dsh-compat.mjs --latest dsh-v0.4.0` | 打印 FAIL「不在 engines.dsh 范围内」，exit 1 |
 | 10.6 | `node --test plugin/test/dsh-adapter.test.mjs plugin/test/service.test.mjs` | 全部通过 |
 | 10.7 | 用 < 0.3.0-rc.2 的 DSH 装载插件 | DSH 按 `engines.dsh` 判不满足，拒绝加载 |
@@ -265,7 +265,7 @@ reconcile 在**打开完整面板/小窗**时触发，返回 `adopted / repaired
 | 16.1 | 仓库里 `git-town.toml` 已纳入版本库（工作区干净）时打开面板 | 工作区干净；合并行固定显示「仓库中的提交情况：未提交 0 项，用户决议暂不提交 0 项；本分支领先 <目标分支> K 个提交。工作区干净，可以合并。」，「合并到 <目标分支>」可点 |
 | 16.2 | 在可合并分支上新建未提交文件（未跟踪）再看合并行 | 显示「未提交 1 项」；按钮禁用；不再出现旧文案「工作区有未提交改动，提交或暂存后才能合并到 …」 |
 | 16.3 | 看未提交表格 | 三线表（与分支规则表同形制：外层上下 2px 线、表头下 1px 线，无竖线、无行内分隔线）；「未提交表格」标题上方一行空行；列有「类型｜路径｜未提交原因｜归类｜操作」；类型是「文件」或「目录」，未提交原因（未跟踪 / 已修改未暂存 / 已暂存待提交 / 已删除 / 已重命名），归类是「未提交」或「用户决议暂不提交」；目录项只显示目录（`dir/`，不展开子文件） |
-| 16.4 | 点某行「纳入暂不提交」 | 该项归类变成「用户决议暂不提交」（排在未提交之后）；「未提交 N 项」减 1、「用户决议暂不提交 M 项」加 1；按钮恢复可点。写入 `.dsh/config/dsh-git-branch-spec/keep-uncommitted.json`（不进 git），不提交或删除文件 |
+| 16.4 | 点某行「纳入暂不提交」 | 该项归类变成「用户决议暂不提交」（排在未提交之后）；「未提交 N 项」减 1、「用户决议暂不提交 M 项」加 1；按钮恢复可点。写入 `.dsh/config/dsh-git-branch-policy/keep-uncommitted.json`（不进 git），不提交或删除文件 |
 | 16.5 | 点「移出暂不提交」 | 该项回到「未提交」，按钮重新禁用。按钮下方有「纳入暂不提交」「移出暂不提交」两组说明，按 功能 / 影响 / 边界 / 风险 分类分行为「…不会提交或删除文件」「…可随时移出」「…重新算未提交，会重新拦住合并」 |
 | 16.6 | 点击可用的「合并到 <目标分支>」 | 不直接合并，先弹「确认合并到 <目标分支>」：源分支→目标、领先提交数、未提交表格（若有）、警示小字；按钮「取消」「确认合并到 <目标分支>」 |
 | 16.7 | 看确认框警示小字 | 「影响：未提交项不会进入合并提交。」「风险：切换分支时可能随工作区带到 <目标分支>。」 |

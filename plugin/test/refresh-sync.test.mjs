@@ -138,12 +138,12 @@ test('registerRoutes serves /watch JSON and /events SSE stream (fetch-style cont
   const fakeAdapter = { registerWebRoute(route) { resource = route.resource; return () => {}; } };
   registerRoutes(fakeAdapter, svc);
   try {
-    const w = await resource(new Request('http://x/api/dsh-git-branch-spec/watch?cwd=' + encodeURIComponent(dir)));
+    const w = await resource(new Request('http://x/api/dsh-git-branch-policy/watch?cwd=' + encodeURIComponent(dir)));
     const wj = await w.json();
     assert.equal(wj.ok, true);
     assert.ok(wj.data.rev);
     const controller = new AbortController();
-    const ev = await resource(new Request('http://x/api/dsh-git-branch-spec/events?cwd=' + encodeURIComponent(dir), { signal: controller.signal }));
+    const ev = await resource(new Request('http://x/api/dsh-git-branch-policy/events?cwd=' + encodeURIComponent(dir), { signal: controller.signal }));
     assert.equal(ev.status, 200);
     assert.match(ev.headers.get('content-type') || '', /text\/event-stream/);
     const reader = ev.body.getReader();

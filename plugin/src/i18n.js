@@ -11,9 +11,9 @@ export const HOST_EN = {
   '下一步：在面板点「创建 git 仓库」，或换到 Git 仓库目录后再试。': 'Next: click "Create git repository" in the panel, or switch to a Git repository directory and retry.',
   '影响：没有找到系统 Git，插件无法管理分支。': 'Impact: system Git was not found; the plugin cannot manage branches.',
   '下一步：安装 Git（git --version 能运行）后重试。': 'Next: install Git (so git --version works) and retry.',
-  '功能：这个仓库还没有选过分支模型，要不要用「Git 分支规范」由用户决定。': 'Function: no branch model chosen for this repo yet; whether to use Git Branching Spec is the user\'s call.',
+  '功能：这个仓库还没有选过分支模型，要不要用「Git 分支规范」由用户决定。': 'Function: no branch model chosen for this repo yet; whether to use Git Branch Policy is the user\'s call.',
   '下一步：用提问工具按 modelChoices 的 label + intro 列出四种模型，并给「这次先不用」「以后都不用」两个选项。': 'Next: use the question tool to list the four models with modelChoices label + intro, and add two options: "Not this time" and "Never again".',
-  '下一步：用户选了某个模型 → git_branch_model action=select，成功后再调用 action=task-plan。': 'Next: a chosen model → git_branch_model action=select, then action=task-plan again.',
+  '下一步：用户选了某个模型 → git_branch_policy action=select，成功后再调用 action=task-plan。': 'Next: a chosen model → git_branch_policy action=select, then action=task-plan again.',
   '下一步：选「这次先不用」→ action=model-choice choice=not-now，然后照常做当前任务（改动留在当前分支，用普通 git 提交，不建分支、不装提交保护）；这次不要再问。': 'Next: "Not this time" → action=model-choice choice=not-now, then carry on with the task in plain git (changes stay on the current branch, ordinary git commit, no new branch, no submission protection); do not ask again this time.',
   '下一步：选「以后都不用」→ action=model-choice choice=disabled，此后不再问、插件不再介入。': 'Next: "Never again" → action=model-choice choice=disabled; never ask again and the plugin stays out.',
   '边界：用户没选之前不要替用户选模型，也不要为此停下任务。': 'Boundary: do not pick a model for the user before they choose, and do not stop the task over it.',
@@ -108,7 +108,7 @@ export const HOST_EN = {
   '只报告当前版本，不自动建议升级；需要时由你手动决定版本号。': 'Only report the current version; no automatic bump suggestion; decide the version manually when needed.',
   '功能：这个仓库还没有版本升级规则。': 'Function: this repository has no version bump rule yet.',
   '下一步：用提问工具按 choices 的 label + intro 询问用户采用哪种版本规则，并给「暂不设置」选项。': 'Next: use the question tool to ask which version rule to adopt using choices label + intro, and include a "Not now" option.',
-  '下一步：用户选择后调用 git_branch_model action=version-policy 带 versionRule=所选 id，然后重新调用 action=merge-status。': 'Next: after the user chooses, call git_branch_model action=version-policy with versionRule=<chosen id>, then call action=merge-status again.',
+  '下一步：用户选择后调用 git_branch_policy action=version-policy 带 versionRule=所选 id，然后重新调用 action=merge-status。': 'Next: after the user chooses, call git_branch_policy action=version-policy with versionRule=<chosen id>, then call action=merge-status again.',
   '边界：用户未选择前不要建议或修改版本号。': 'Boundary: before the user chooses, do not suggest or change any version number.',
   '功能：版本升级建议（依据已批准的规则）。': 'Function: version bump advice (using the approved rule).',
   '下一步：在询问是否合并前，先用提问工具向用户说明当前版本、建议版本与依据，并询问是否按建议升级；用户确认后再修改版本文件并同步。': 'Next: before asking whether to merge, use the question tool to explain the current version, suggested version and reason, and ask whether to bump as suggested; change and sync the version files only after user confirmation.',
@@ -208,7 +208,7 @@ export function localizeDeep(value, lang) {
   if (Array.isArray(value)) return value.map((v) => localizeDeep(v, lang));
   if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
     const out = {};
-    for (const k of Object.keys(value)) out[k] = localizeDeep(value[k], lang);
+    for (const k of Object.keys(value)) out[k] = k === 'plan' && value[k] && value[k].token ? value[k] : localizeDeep(value[k], lang);
     return out;
   }
   return value;
@@ -251,7 +251,10 @@ export function wrapService(service, i18n) {
 
 export const TOOL_DESCRIPTION_ZH = '为当前仓库选择并管理 Git 分支模型：检测当前生效的模型/配置，选择模型（git-flow / GitHub Flow / GitLab Flow / trunk-based），按模型审计分支命名，执行分支命令，并为待处理改动决定工作分支。所有引擎均已本地移植（Rust），不需要外部 git-town/git-flow CLI。';
 export const TOOL_PARAM_ZH = {
-  action: 'detect：检查仓库/配置；select：应用分支模型；audit：检查分支命名；run：执行分支命令；ensure-branch：为待处理改动决定工作分支；task-plan：用户发出任务后的只读规划（当前分支、未合并候选、建议的类型/名称）；返回 needInput 且 reason 为 "no-model" 时，可邀请用户选分支模型（见 modelChoices）——用户不选就照常做任务，不停下当前任务；reason 为 "model-disabled" 时插件不介入；model-choice：记录用户的选择（not-now / disabled / reset）；merge-status：可合并性及 versionAdvice（status 为 "needs-policy" 时，可按 versionAdvice.choices 的 label + intro 用提问工具问用户采用哪种版本规则，选「暂不设置」→ action=version-policy defer:true；再调用 action=version-policy 带所选 id）；version-policy：读取或保存用户明确选择的版本升级规则（versionRule）；传 defer:true 记下「暂不设置」；用户未选择前不得假定默认规则；switch/rename/delete/merge：分支操作（rename/delete/merge 需要确认）。',
+  renames: 'action=transform-preview：仅提供用户明确选定的原分支名到新分支名的映射，禁止猜测。',
+  plan: '预览返回的完整原样计划；确认时不可修改。',
+  transform: 'action=select：apply 执行已确认的仓库改造；skip 跳过改造并应用模型。',
+  action: 'detect：检查仓库/配置；select：应用分支模型（首次不带 plan 返回改造预览，确认后带原样 plan、confirm:true 与 transform=apply/skip 再次调用）；transform-preview：只读预览仓库改造；transform-apply：确认后执行预览计划；audit：检查分支命名；run：执行分支命令；ensure-branch：为待处理改动决定工作分支；task-plan：用户发出任务后的只读规划（当前分支、未合并候选、建议的类型/名称）；返回 needInput 且 reason 为 "no-model" 时，可邀请用户选分支模型（见 modelChoices）——用户不选就照常做任务，不停下当前任务；reason 为 "model-disabled" 时插件不介入；model-choice：记录用户的选择（not-now / disabled / reset）；merge-status：可合并性及 versionAdvice（status 为 "needs-policy" 时，可按 versionAdvice.choices 的 label + intro 用提问工具问用户采用哪种版本规则，选「暂不设置」→ action=version-policy defer:true；再调用 action=version-policy 带所选 id）；version-policy：读取或保存用户明确选择的版本升级规则（versionRule）；传 defer:true 记下「暂不设置」；用户未选择前不得假定默认规则；switch/rename/delete/merge：分支操作（rename/delete/merge 需要确认）。',
   model: 'action=select 时使用的模型。',
   engine: 'action=run 时使用的引擎。',
   command: "action=run 的命令，例如 'feature.start'、'release.finish'、'feature.list'，或 engine=gittown 的 git-town 命令。",
@@ -275,7 +278,7 @@ export const TOOL_PARAM_ZH = {
 };
 export const COMMAND_DESCRIPTION = {
   zh: '显示当前工作区仓库以用于 Git 分支规范',
-  en: 'Show the current workspace repository for Git Branching Spec',
+  en: 'Show the current workspace repository for Git Branch Policy',
 };
 
 export function localizeToolDefinition(def, lang) {

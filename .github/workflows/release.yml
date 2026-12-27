@@ -2,7 +2,7 @@
 #
 # Uses npm Trusted Publishing (OIDC): no long-lived token, no NPM_TOKEN secret.
 # Prerequisite (one-time, on npmjs.com): package → Settings → Trusted Publisher →
-# GitHub Actions, with Organization/user=Casval-Law, Repository=dsh-git-branch-spec,
+# GitHub Actions, with Organization/user=Casval-Law, Repository=dsh-git-branch-policy,
 # Workflow filename=release.yml. The first successful publish must happen within
 # 2 days of configuring it.
 
@@ -60,9 +60,10 @@ jobs:
         id: npmversion
         shell: pwsh
         run: |
-          $exists = node -e "const v=require('./plugin/package.json').version;fetch('https://registry.npmjs.org/dsh-git-branch-spec/'+v).then(r=>{console.log(r.status===200?'true':'false')}).catch(()=>console.log('false'))"
+          $exists = node -e "const v=require('./plugin/package.json').version;fetch('https://registry.npmjs.org/dsh-git-branch-policy/'+v).then(r=>{if(r.status===200)console.log('true');else if(r.status===404)console.log('false');else throw new Error('npm registry returned HTTP '+r.status)}).catch(e=>{console.error(e.message);process.exitCode=1})"
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to verify package version on npm' }
           "exists=$exists" >> $env:GITHUB_OUTPUT
-          Write-Host "dsh-git-branch-spec version on npm? $exists"
+          Write-Host "dsh-git-branch-policy version on npm? $exists"
 
       - name: Publish to npm (OIDC trusted publishing)
         if: steps.npmversion.outputs.exists != 'true'

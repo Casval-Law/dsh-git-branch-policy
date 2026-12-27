@@ -7,7 +7,7 @@ import { createCoreClient } from '../src/core-client.js';
 import { createService } from '../src/service.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const exeName = process.platform === 'win32' ? 'dsh-git-branch-spec-core.exe' : 'dsh-git-branch-spec-core';
+const exeName = process.platform === 'win32' ? 'dsh-git-branch-policy-core.exe' : 'dsh-git-branch-policy-core';
 const exePath = join(here, '..', 'bin', exeName);
 const cwd = process.argv[2] || process.cwd();
 const intent = process.argv[3] || '自检示例任务';

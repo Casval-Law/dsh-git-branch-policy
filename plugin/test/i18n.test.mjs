@@ -44,7 +44,7 @@ test('translateHostString translates static and dynamic messages; English has no
     '已切换到 feat/login；本地改动与目标分支冲突，未能自动恢复，已原样保存在 stash（可用 git stash pop 取出后手动解决）。',
     '长期分支上有 2 个未推送提交。确认要连同提交一起迁移吗？迁移会把 main 回退到上游位置。',
     '影响：当前目录还不是 Git 仓库，插件无法管理分支。\n下一步：在面板点「创建 git 仓库」，或换到 Git 仓库目录后再试。',
-    '功能：这个仓库还没有版本升级规则。\n下一步：用提问工具按 choices 的 label + intro 询问用户采用哪种版本规则，并给「暂不设置」选项。\n下一步：用户选择后调用 git_branch_model action=version-policy 带 versionRule=所选 id，然后重新调用 action=merge-status。\n边界：用户未选择前不要建议或修改版本号。',
+    '功能：这个仓库还没有版本升级规则。\n下一步：用提问工具按 choices 的 label + intro 询问用户采用哪种版本规则，并给「暂不设置」选项。\n下一步：用户选择后调用 git_branch_policy action=version-policy 带 versionRule=所选 id，然后重新调用 action=merge-status。\n边界：用户未选择前不要建议或修改版本号。',
     '建议将版本号从 0.1.1 升级到 0.1.2（patch）。',
   ];
   for (const s of samples) {
@@ -82,19 +82,19 @@ test('tool, command and assistant content are bilingual', () => {
   assert.equal(localizeToolDefinition(base, 'en').description, 'Select and manage');
   assert.match(COMMAND_DESCRIPTION.zh, /当前工作区仓库/);
   assert.match(COMMAND_DESCRIPTION.en, /current workspace repository/);
-  assert.equal(COMMAND_DESCRIPTION.en, 'Show the current workspace repository for Git Branching Spec');
+  assert.equal(COMMAND_DESCRIPTION.en, 'Show the current workspace repository for Git Branch Policy');
   assert.equal(
     translateHostString('下一步：用提问工具按 modelChoices 的 label + intro 列出四种模型，并给「这次先不用」「以后都不用」两个选项。', 'en'),
     'Next: use the question tool to list the four models with modelChoices label + intro, and add two options: "Not this time" and "Never again".'
   );
   const z = buildAssistantContent('zh');
   const e = buildAssistantContent('en');
-  assert.equal(z.branchModelSkill.name, 'git-branch-spec');
-  assert.equal(e.branchModelSkill.name, 'git-branch-spec');
+  assert.equal(z.branchModelSkill.name, 'git-branch-policy');
+  assert.equal(e.branchModelSkill.name, 'git-branch-policy');
   assert.match(z.branchModelSkill.content, /Git 分支规范/);
-  assert.match(e.branchModelSkill.content, /^# Git Branching Spec \(git-branch-spec\)/);
-  assert.match(e.setupSkill.content, /^# Git Branching Spec plugin installation and self-check \(git-branch-spec-setup\)/);
-  assert.match(e.promptSectionText, /^\[Git Branching Spec\]/);
+  assert.match(e.branchModelSkill.content, /^# Git Branch Policy \(git-branch-policy\)/);
+  assert.match(e.setupSkill.content, /^# Git Branch Policy plugin installation and self-check \(git-branch-policy-setup\)/);
+  assert.match(e.promptSectionText, /^\[Git Branch Policy\]/);
   for (const text of [e.branchModelSkill.content, e.setupSkill.content, e.promptSectionText]) {
     assert.doesNotMatch(text, /branch conventions/i);
   }
@@ -107,7 +107,7 @@ test('tool, command and assistant content are bilingual', () => {
 test('client dictionary covers Chinese strings and locale service drives live language', () => {
   const code = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
   const enMeta = JSON.parse(readFileSync(new URL('../locale/en.json', import.meta.url), 'utf8'));
-  assert.equal(enMeta.meta.title, 'Git Branching Spec');
+  assert.equal(enMeta.meta.title, 'Git Branch Policy');
   let mod = null;
   const sandbox = {
     window: { __ModuleLoader__: { load(m) { mod = m; } } },
@@ -146,9 +146,9 @@ test('client dictionary covers Chinese strings and locale service drives live la
   // bind translator needs dynamic language; override bind to read current
   ctx.locale.bind = () => (key) => (dicts.d[current] && dicts.d[current][key] !== undefined ? dicts.d[current][key] : key);
   plugin.apply(ctx);
-  assert.ok(dicts && dicts.ns === 'dsh-git-branch-spec');
+  assert.ok(dicts && dicts.ns === 'dsh-git-branch-policy');
   assert.ok(slots.length >= 3);
-  for (const s of slots) assert.equal(s.spec.locale, 'dsh-git-branch-spec');
+  for (const s of slots) assert.equal(s.spec.locale, 'dsh-git-branch-policy');
   assert.equal(i18n.tr('刷新'), '刷新');
   current = 'en';
   assert.equal(i18n.tr('刷新'), 'Refresh');
@@ -174,10 +174,10 @@ test('client dictionary covers Chinese strings and locale service drives live la
     assert.doesNotMatch(i18n.tr(s), /[\u4e00-\u9fff]/);
   }
   const nav = slots.find((s) => s.spec.name === 'sidebar.panellist');
-  assert.equal(nav.spec.label(), 'Git Branching Spec');
+  assert.equal(nav.spec.label(), 'Git Branch Policy');
   assert.equal(i18n.tr('Git 分支规范化 —— 高效优雅地管理仓库'), 'Git branching model specification — manage repositories efficiently and elegantly');
   assert.equal(i18n.tr('（该模型无分支规范）'), '(This model defines no branch rules)');
-  assert.equal(i18n.tr('Git 分支规范（main · /x）'), 'Git Branching Spec (main · /x)');
+  assert.equal(i18n.tr('Git 分支规范（main · /x）'), 'Git Branch Policy (main · /x)');
   current = 'zh';
   assert.equal(nav.spec.label(), 'Git 分支规范');
 });

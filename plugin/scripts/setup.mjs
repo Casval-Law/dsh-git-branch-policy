@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Install self-check for dsh-git-branch-spec. Verifies the sidecar, git, and the
+// Install self-check for dsh-git-branch-policy. Verifies the sidecar, git, and the
 // plugin package. `--build` tries to build the sidecar when it is missing.
 // Usage: node scripts/setup.mjs [--build]
 
@@ -24,7 +24,7 @@ if (g.status === 0) {
   problems++;
 }
 
-const exeName = process.platform === 'win32' ? 'dsh-git-branch-spec-core.exe' : 'dsh-git-branch-spec-core';
+const exeName = process.platform === 'win32' ? 'dsh-git-branch-policy-core.exe' : 'dsh-git-branch-policy-core';
 const exePath = join(pluginRoot, 'bin', exeName);
 let hasExe = existsSync(exePath);
 if (hasExe) {

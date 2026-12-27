@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a defect in dsh-git-branch-spec
+description: Report a defect in dsh-git-branch-policy
 labels: [bug]
 body:
   - type: textarea

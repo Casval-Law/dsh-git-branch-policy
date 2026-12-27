@@ -34,13 +34,13 @@ jobs:
           node plugin/scripts/check-ui-state.mjs
           node plugin/scripts/check-async-stale.mjs
 
-      - name: DSH compat + version sync + adapter test
+      - name: DSH compatibility and plugin regression tests
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node scripts/sync-version.mjs --check
           node scripts/check-dsh-compat.mjs
-          node --test plugin/test/dsh-adapter.test.mjs plugin/test/i18n.test.mjs
+          npm run test:plugin
 
       - name: Release workflow guard
         run: node scripts/check-release-workflow.mjs

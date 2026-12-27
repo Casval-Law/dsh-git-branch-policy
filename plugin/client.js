@@ -1,12 +1,24 @@
-// Settings / main panel for dsh-git-branch-spec. Plain-JS React (no build step).
+// Settings / main panel for dsh-git-branch-policy. Plain-JS React (no build step).
 // Education-first model selection: select -> read the model banner + branch
 // preview -> confirm to apply. Styled with DSH theme tokens.
 window.__ModuleLoader__.load({
-  id: 'dsh-git-branch-spec',
+  id: 'dsh-git-branch-policy',
   factory(require) {
     const React = require('react');
-    const I18N_NS = 'dsh-git-branch-spec';
+    const I18N_NS = 'dsh-git-branch-policy';
     const EN_MAP = {
+  "仓库改造预览": "Repository transformation preview",
+  "候选分支：仅填写你明确选择的新名称，留空则保留原名。": "Candidate branches: enter only names you explicitly choose; leave blank to keep them.",
+  "新分支名（可留空）": "New branch name (optional)",
+  "更新预览": "Update preview",
+  "确认改造并应用模型": "Confirm transformation and apply model",
+  "跳过改造并应用模型": "Skip transformation and apply model",
+  "确认改造": "Confirm transformation",
+  "预览仓库改造": "Preview repository transformation",
+  "创建": "Create",
+  "重命名为": "Rename to",
+  "没有待执行的分支操作。": "No branch operations are planned.",
+  "仓库改造可能部分成功，失败后不会自动回滚。": "Repository transformation may partially succeed and is not rolled back automatically.",
   "两边显示": "Show in both places",
   "仅侧边栏": "Sidebar only",
   "仅设置": "Settings only",
@@ -36,7 +48,7 @@ window.__ModuleLoader__.load({
   "release/* 从 develop 出，稳定后合回 main 并合回 develop": "release/* starts from develop; when stable it merges to main and back to develop",
   "线上紧急修复": "Production hotfix",
   "hotfix/* 从 main 出，修好合回 main 与 develop": "hotfix/* starts from main; once fixed it merges to main and develop",
-  "会自动保存这个模型的设置，并新建 develop 分支。": "The model settings are saved automatically and the develop branch is created.",
+  "应用前可预览仓库改造或选择跳过。": "The model settings are saved automatically and the develop branch is created.",
   "GitHub Flow：适用于持续上线的网站或服务。仅保留 main 一条主分支，改动在短期 feature 分支完成，合并后立即发布。": "GitHub Flow: for websites or services that ship continuously. Only main is kept; changes are made on short-lived feature branches and released immediately after merging.",
   "feature/*（目标存续时间 ≤ 2 天）": "feature/* (target lifetime ≤ 2 days)",
   "持续部署（不主动合并出去）": "Continuous deployment (not merged out automatically)",
@@ -68,7 +80,7 @@ window.__ModuleLoader__.load({
   "需要分环境上线": "Needs staged environment rollouts",
   "主干合并后依次推进 staging → production": "After merging to main, promote staging → production in order",
   "hotfix/* 修复后进 main 并同步环境分支": "hotfix/* fixes go into main and sync environment branches",
-  "会自动保存这个模型的设置，并建立 staging、production 环境分支。": "The model settings are saved automatically and staging and production environment branches are created.",
+  "应用前可预览仓库改造或选择跳过。": "The model settings are saved automatically and staging and production environment branches are created.",
   "Trunk-Based：适用于工程成熟、可每日上线的团队。仅保留 main 一条主干，改动尽快合回主干。": "Trunk-Based: for mature teams that can ship daily. Keeps only the main trunk; changes merge back as soon as possible.",
   "main（唯一主干）": "main (the only trunk)",
   "保留数小时的短期分支；也可无分支直接提交": "Short-lived branches lasting hours; direct commits are also allowed",
@@ -226,7 +238,7 @@ window.__ModuleLoader__.load({
   "当前分支模型固定此分支类型": "The current branch model fixes this branch type",
   "短期分支（无前缀）": "Short-lived branch (no prefix)",
   "问题反馈": "Report an issue",
-  "Git 分支规范": "Git Branching Spec",
+  "Git 分支规范": "Git Branch Policy",
   "影响：未检测到系统 Git，插件无法管理分支。": "Impact: system Git was not found; the plugin cannot manage branches.",
   "下一步：安装 Git（命令行可运行 git --version）后点击「重新检测」。": "Next: install Git (so git --version works) and click Recheck.",
   "当前目录：": "Current directory: ",
@@ -368,7 +380,8 @@ window.__ModuleLoader__.load({
   "自 ": "from ",
   " 分支分出。": ".",
   "确认创建": "Confirm create",
-  "插件将自动建立相关分支。": "The plugin will create the required branches automatically.",
+  "可先预览仓库改造，再决定是否建立缺失分支。": "Preview repository transformation and decide whether to create missing branches.",
+  "应用前可预览仓库改造或选择跳过。": "Preview repository transformation or skip it before applying.",
   "如需自行创建，请依次选择分支类型、填写分支名称并点击开始。": "To create one yourself, select a branch type, enter a branch name, and click Start.",
   "运行结果": "Result",
   "尚无操作结果。创建 Git 仓库后可在此查看结果。": "No result yet. Create a Git repository to see results here.",
@@ -377,7 +390,7 @@ window.__ModuleLoader__.load({
   "回到对话": "Back to conversation",
   "收起原始数据": "Hide raw data",
   "查看原始数据": "Show raw data",
-  "Git 分支规范（": "Git Branching Spec (",
+  "Git 分支规范（": "Git Branch Policy (",
   "当前分支": "Current branch",
   "短期分支": "Short-lived branch",
   "应用失败": "Apply failed",
@@ -478,7 +491,7 @@ window.__ModuleLoader__.load({
       [/^确认转换：(.*)$/, (m) => `Confirm conversion: ${m[1]}`],
       [/^创建并切换到分支 (.*)。$/, (m) => `Create and switch to branch ${m[1]}.`],
       [/^自 (.*?) 分支分出。$/, (m) => `from ${m[1]}.`],
-      [/^Git 分支规范（(.*?) · (.*)）$/, (m) => `Git Branching Spec (${m[1]} · ${m[2]})`],
+      [/^Git 分支规范（(.*?) · (.*)）$/, (m) => `Git Branch Policy (${m[1]} · ${m[2]})`],
       [/^已转换到 (.*)$/, (m) => `Converted to ${m[1]}`],
       [/^已启用分支模型 (.*)$/, (m) => `Enabled branch model ${m[1]}`],
       [/^已创建 (.*)$/, (m) => `Created ${m[1]}`],
@@ -538,11 +551,23 @@ window.__ModuleLoader__.load({
       if (p && typeof p === 'object' && 'children' in p) { const c = trNode(p.children); if (c !== p.children) p = { ...p, children: c }; }
       return rawH(type, p);
     };
-    const API = '/api/dsh-git-branch-spec';
-    const LS_LOC = 'dsh-git-branch-spec.entryLocation';
-    const LS_PATH = 'dsh-git-branch-spec.repoPath';
-    const VERSION = '0.1.6';
-    const REPO_URL = 'https://github.com/Casval-Law/dsh-git-branch-spec';
+    const API = '/api/dsh-git-branch-policy';
+    const LS_LOC = 'dsh-git-branch-policy.entryLocation';
+    const LS_PATH = 'dsh-git-branch-policy.repoPath';
+    // Preserve browser preferences when moving from the old package name.
+    try {
+      const marker = 'dsh-git-branch-policy.preferencesMigrated';
+      if (localStorage.getItem(marker) !== '1') {
+        for (const suffix of ['entryLocation', 'repoPath', 'lastCwd', 'overrides']) {
+          const key = 'dsh-git-branch-policy.' + suffix;
+          const old = localStorage.getItem('dsh-git-branch-spec.' + suffix);
+          if (localStorage.getItem(key) === null && old !== null) localStorage.setItem(key, old);
+        }
+        localStorage.setItem(marker, '1');
+      }
+    } catch {}
+    const VERSION = '0.2.0';
+    const REPO_URL = 'https://github.com/Casval-Law/dsh-git-branch-policy';
 
     // Hover / focus affordances for the plugin's own buttons (DSH conventions).
     // Scoped to `.gbs-root` containers and the `.gbs-btn` / `.gbs-primary` classes.
@@ -589,7 +614,7 @@ window.__ModuleLoader__.load({
         ],
         preview: {
           branches: ['main', 'develop', 'feature/*', 'release/*', 'hotfix/*', 'support/*'],
-          note: '会自动保存这个模型的设置，并新建 develop 分支。',
+          note: '应用前可预览仓库改造或选择跳过。',
         },
       },
       {
@@ -639,7 +664,7 @@ window.__ModuleLoader__.load({
         ],
         preview: {
           branches: ['production', 'staging', 'main', 'feature/*', 'hotfix/*'],
-          note: '会自动保存这个模型的设置，并建立 staging、production 环境分支。',
+          note: '应用前可预览仓库改造或选择跳过。',
         },
       },
       {
@@ -1021,7 +1046,7 @@ window.__ModuleLoader__.load({
     // a fallback when the conversation is no longer retained by the main view
     // (retainedBy.mainView === 0 while a non-conversation main panel is active).
     // Persisted so a reload still follows the last workspace.
-    const LS_LASTCWD = 'dsh-git-branch-spec.lastCwd';
+    const LS_LASTCWD = 'dsh-git-branch-policy.lastCwd';
     let lastKnownCwd = (() => {
       try {
         return localStorage.getItem(LS_LASTCWD) || '';
@@ -1044,7 +1069,7 @@ window.__ModuleLoader__.load({
     // Per-workspace manual override map: { [workspaceCwd]: chosenPath }.
     // A single global "last path" is deliberately NOT used, so switching
     // workspaces follows the new workspace instead of a stale path.
-    const LS_OVR = 'dsh-git-branch-spec.overrides';
+    const LS_OVR = 'dsh-git-branch-policy.overrides';
     function loadOverrides() {
       try {
         return JSON.parse(localStorage.getItem(LS_OVR) || '{}') || {};
@@ -1248,10 +1273,9 @@ window.__ModuleLoader__.load({
     };
     const CONVERT_TIPS = {
       功能: '清除旧模型配置并写入新模型配置。',
-      影响: '按新模型补建长期分支。\n仅修改配置与分支引用。',
-      边界: '不删除旧分支，不提交工作区改动。',
+      影响: '应用前会先预览长期分支补建与改名建议，确认后才执行。',
+      边界: '不删除旧分支，不提交工作区改动。\n同时开启提交保护，拦截长期分支直接提交与不合规合并。',
       风险: '旧分支（如 develop）将变为普通分支。',
-      边界: '同时开启提交保护：在长期分支上直接提交、或把分支合到不允许的地方，提交会被拦下并告诉你怎么做才对。',
     };
     const ROW = { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 8px' };
     const BRANCH_GRID = 'minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.8fr) minmax(0, 1.1fr) minmax(0, 0.6fr) minmax(0, 1.3fr)';
@@ -1470,6 +1494,56 @@ window.__ModuleLoader__.load({
 
       }
       return JSON.stringify(d, null, 2);
+    }
+
+    function TransformReview({ cwd, model, mode, onCancel, onDone }) {
+      const [plan, setPlan] = React.useState(null);
+      const [renames, setRenames] = React.useState({});
+      const [candidates, setCandidates] = React.useState([]);
+      const [pending, setPending] = React.useState(false);
+      const [error, setError] = React.useState('');
+      const req = useRequestSeq();
+      async function preview(map) {
+        const tok = req.next();
+        setPending(true); setError(''); setPlan(null);
+        try {
+          const clean = Object.fromEntries(Object.entries(map).filter(([, value]) => value.trim()).map(([key, value]) => [key, value.trim()]));
+          const r = await getJson('/transform/preview', { cwd, model, renames: JSON.stringify(clean) });
+          if (req.isStale(tok)) return;
+          if (!r.ok) setError(r.error || 'Preview failed');
+          else { setPlan(r.plan); setCandidates(r.plan.candidates || []); }
+        } catch (e) { if (!req.isStale(tok)) setError(String(e)); } finally { if (!req.isStale(tok)) setPending(false); }
+      }
+      React.useEffect(() => { preview({}); return () => { req.next(); }; }, [cwd, model]);
+      async function submit(choice) {
+        if (!plan) return;
+        const tok = req.next();
+        setPending(true); setError('');
+        try {
+          const args = { cwd, model, token: plan.token, confirm: '1' };
+          const r = mode === 'select'
+            ? await getJson('/model/apply', { ...args, convert: '1', transform: choice })
+            : await getJson('/transform/apply', args);
+          if (req.isStale(tok)) return;
+          if (!r.ok) { setError(JSON.stringify(r)); setPlan(null); }
+          else onDone(r);
+        } catch (e) { if (!req.isStale(tok)) { setError(String(e)); setPlan(null); } } finally { if (!req.isStale(tok)) setPending(false); }
+      }
+      return h('div', { style: { marginTop: 8, padding: 10, border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 8 } },
+        h('div', { style: { fontWeight: 600 } }, '仓库改造预览'),
+        mode === 'select' ? h(TipBlock, { tip: CONVERT_TIPS, style: { marginTop: 6, marginBottom: 6 } }) : null,
+        h('div', null, '候选分支：仅填写你明确选择的新名称，留空则保留原名。'),
+        candidates.map(({ branch }) => h('div', { key: branch }, h('span', null, branch + ' → '), h('input', { style: INPUT, value: renames[branch] || '', placeholder: '新分支名（可留空）', onChange: e => { req.next(); setPending(false); setRenames({ ...renames, [branch]: e.target.value }); setPlan(null); } }))),
+        h('button', { type: 'button', style: BTN, disabled: pending, onClick: () => preview(renames) }, '更新预览'),
+        plan ? h('div', null,
+          plan.operations.length ? plan.operations.map((op, i) => h('div', { key: i }, op.type === 'create' ? '创建' : '重命名为', ' ', op.from ? op.from + ' → ' : '', op.to, op.sourceRef && op.type === 'create' ? ' ← ' + op.sourceRef : '')) : h('div', null, '没有待执行的分支操作。'),
+          (plan.issues || []).map((issue, i) => h('div', { key: i }, issue.branch + ': ' + issue.reason)),
+          h('div', null, '仓库改造可能部分成功，失败后不会自动回滚。')) : null,
+        error ? h('div', { role: 'alert' }, error) : null,
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
+          h('button', { type: 'button', style: BTN, disabled: pending, onClick: onCancel }, '取消'),
+          mode === 'select' ? h('button', { type: 'button', style: BTN, disabled: pending || !plan, onClick: () => submit('skip') }, '跳过改造并应用模型') : null,
+          h('button', { type: 'button', style: BTN_PRIMARY, disabled: pending || !plan || !!plan.issues.length, onClick: () => submit('apply') }, mode === 'select' ? '确认改造并应用模型' : '确认改造')));
     }
 
     function Panel(props) {
@@ -2530,14 +2604,7 @@ window.__ModuleLoader__.load({
                     title: repoMissing ? '需先创建 Git 仓库' : tipText(BTN_TIPS.apply),
                     onClick: () => {
                       if (busy || !sel || !repoDetected) return;
-                      // First apply (or same model) writes immediately; switching to a
-                      // different model is a conversion and needs a second confirm.
-                      if (appliedModel && sel.id !== appliedModel) { setConfirming(true); return; }
-                      guarded(async () => {
-                        const out = await getJson('/select', { ...base(), model: sel.id });
-                        if (out && out.ok !== false) { setAppliedModel(sel.id); setConfirming(false); bumpModelRefresh(); await detectAt(cwd); }
-                        return out;
-                      });
+                      setConfirming('select');
                     },
                   }, '确认应用')
                 ),
@@ -2548,22 +2615,8 @@ window.__ModuleLoader__.load({
                   h(TipGroup, { label: '取消选择', tip: BTN_TIPS.cancel, first: !appliedModel }),
                   h(TipGroup, { label: '确认应用', tip: BTN_TIPS.apply })
                 ),
-                confirming
-                  ? h(
-                      'div',
-                      { style: { marginTop: 8, border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 8, padding: 10, background: 'var(--dsw-alias-bg-layer-2)' } },
-                      h('div', { style: { fontSize: 13, fontWeight: 600, marginBottom: 6 } },
-                        '确认转换：' + ((MODELS.find((x) => x.id === appliedModel) || {}).label || appliedModel) + ' → ' + ((MODELS.find((x) => x.id === sel.id) || {}).label || sel.id)),
-                      h(TipBlock, { tip: CONVERT_TIPS, style: { lineHeight: 1.5, marginTop: 0 } }),
-                      h('div', { style: { display: 'flex', gap: 8, marginTop: 8, justifyContent: 'flex-end' } },
-                        h('button', { type: 'button', style: BTN, disabled: busy, onClick: () => setConfirming(false) }, '取消'),
-                        h('button', { type: 'button', className: 'gbs-primary', style: BTN_PRIMARY, disabled: busy, title: tipText(BTN_TIPS.convert), onClick: () => guarded(async () => {
-                          const out = await getJson('/model/apply', { ...base(), model: sel.id, convert: '1' });
-                          if (out && out.ok !== false) { setAppliedModel(sel.id); setConfirming(false); bumpModelRefresh(); await detectAt(cwd); }
-                          return out;
-                        }) }, '确认转换'))
-                    )
-                  : null,
+                appliedModel ? h('button', { type: 'button', style: BTN, onClick: () => { setSelected(appliedModel); setConfirming('transform'); } }, '预览仓库改造') : null,
+                confirming ? h(TransformReview, { key: cwd + sel.id + confirming, cwd, model: sel.id, mode: confirming, onCancel: () => setConfirming(false), onDone: async () => { setAppliedModel(sel.id); setConfirming(false); bumpModelRefresh(); await detectAt(cwd); } }) : null,
                 clearConfirm
                   ? h(
                       'div',
@@ -2630,7 +2683,7 @@ window.__ModuleLoader__.load({
                         }) }, '确认创建'))
                     )
                   : null,
-                h(TipBlock, { tip: { 功能: '插件将自动建立相关分支。\n如需自行创建，请依次选择分支类型、填写分支名称并点击开始。' }, style: { marginTop: 4 } })
+                h(TipBlock, { tip: { 功能: '可先预览仓库改造，再决定是否建立缺失分支。\n如需自行创建，请依次选择分支类型、填写分支名称并点击开始。' }, style: { marginTop: 4 } })
               )
         ),
 
@@ -3104,11 +3157,7 @@ window.__ModuleLoader__.load({
 
       function onApplyClick() {
         if (!cwd || !selectedModel) return;
-        if (appliedModel && selectedModel !== appliedModel) {
-          setConfirming(true);
-          return;
-        }
-        doApply(false);
+        setConfirming('select');
       }
 
       const repo = info && info.repo;
@@ -3169,20 +3218,7 @@ window.__ModuleLoader__.load({
         );
       };
 
-      const confirmBox = confirming
-        ? h(
-            'div',
-            { style: { marginTop: 8, border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 8, padding: 10, background: 'var(--dsw-alias-bg-layer-2)' } },
-            h('div', { style: { fontSize: 13, fontWeight: 600, marginBottom: 6 } }, '确认转换：' + labelOf(appliedModel) + ' → ' + labelOf(selectedModel)),
-            h(TipBlock, { tip: CONVERT_TIPS, style: { lineHeight: 1.5, marginTop: 0 } }),
-            h(
-              'div',
-              { style: { display: 'flex', gap: 8, marginTop: 8, justifyContent: 'flex-end' } },
-              h('button', { type: 'button', style: BTN, disabled: busy, onClick: () => setConfirming(false) }, '取消'),
-              h('button', { type: 'button', className: 'gbs-primary', style: BTN_PRIMARY, disabled: busy, title: tipText(BTN_TIPS.convert), onClick: () => doApply(true) }, '确认转换')
-            )
-          )
-        : null;
+      const confirmBox = confirming ? h(TransformReview, { key: cwd + selectedModel + confirming, cwd, model: selectedModel, mode: confirming, onCancel: () => setConfirming(false), onDone: async () => { setConfirming(false); bumpModelRefresh(); await refreshPop(); } }) : null;
 
       async function doInitRepoPop(withCommit) {
         setBusy(true);
@@ -3339,6 +3375,7 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { className: 'gbs-root gbs-popover', ref: boxRef, style: posStyle },
+        h(CoexistNotice),
         h(
           'div',
           { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, gap: 8 } },
@@ -3445,6 +3482,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { style: { display: 'flex', gap: 8, marginTop: 8, justifyContent: 'flex-end' } },
+                appliedModel ? h('button', { type: 'button', style: BTN, disabled: busy, onClick: () => { setSelectedModel(appliedModel); setConfirming('transform'); } }, '预览仓库改造') : null,
                 appliedModel ? h('button', { type: 'button', style: BTN, disabled: busy, title: tipText(BTN_TIPS.clear), onClick: () => setPopClearConfirm(true) }, '停用分支模型') : null,
                 h('button', { type: 'button', className: 'gbs-primary', style: applyStyle, disabled: applyDisabled, title: tipText(BTN_TIPS.apply), onClick: onApplyClick }, '应用')
               ),
@@ -3490,7 +3528,7 @@ window.__ModuleLoader__.load({
                     )
                   : h('div', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)' } },
                       h(TipLines, { items: [
-                        { 功能: '插件将自动建立相关分支。' },
+                        { 功能: '可先预览仓库改造，再决定是否建立缺失分支。' },
                         { 边界: '需先应用分支模型，方可在此手动新建。' },
                       ] })
                     ),
@@ -3503,16 +3541,28 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function CoexistNotice() {
+      const [status, setStatus] = React.useState(null);
+      const check = () => getJson('/coexist').then(setStatus).catch(() => setStatus({ status: 'unknown' }));
+      React.useEffect(() => { check(); }, []);
+      if (!status || status.status === 'clear') return null;
+      const english = activeLang() === 'en';
+      return h('div', { role: 'alert', style: { maxWidth: 812, margin: '12px auto', padding: 10, border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 8, fontSize: 12 } },
+        h('div', null, english ? 'Impact: the old plugin may still be active.' : '影响：无法确认旧版插件已停用。'),
+        h('div', null, english ? 'Next: disable it in Plugin Manager; restart if required.' : '下一步：在插件管理中停用旧版，必要时重启。'),
+        h('button', { type: 'button', style: BTN, onClick: check }, english ? 'Check again' : '重新检查'));
+    }
+
     // Main-panel page: full-height scroll; Settings section: inline.
     function PanelPage(props) {
       return h(
         'div',
         { style: { height: '100%', overflowY: 'auto', display: 'flex', justifyContent: 'center' } },
-        h('div', { style: { width: '100%' } }, h(Panel, { ...props, showBack: true }))
+        h('div', { style: { width: '100%' } }, h(CoexistNotice), h(Panel, { ...props, showBack: true }))
       );
     }
     function PanelSection(props) {
-      return h('div', null, h(Panel, { ...props, showBack: false }));
+      return h('div', null, h(CoexistNotice), h(Panel, { ...props, showBack: false }));
     }
 
     // Sidebar icon (ownerProps: { size, active }) — the finalized glyph (4B).
@@ -3566,7 +3616,7 @@ window.__ModuleLoader__.load({
         dsh.effect(() => {
           if (typeof document === 'undefined') return;
           const el = document.createElement('style');
-          el.setAttribute('data-dsh-git-branch-spec', 'hover-focus');
+          el.setAttribute('data-dsh-git-branch-policy', 'hover-focus');
           el.textContent = HOVER_CSS;
           document.head.appendChild(el);
           return () => {
@@ -3583,7 +3633,7 @@ window.__ModuleLoader__.load({
         };
         openFullPanelFn = () => {
           bumpPanelReset();
-          return dsh.selectPanel('git-branch-spec');
+          return dsh.selectPanel('git-branch-policy');
         };
 
         // Always-on composer entries: the chip (small button) and its popover
@@ -3593,7 +3643,7 @@ window.__ModuleLoader__.load({
           dsh.slots.register(
             {
               name: 'conversation.input.left',
-              id: 'git-branch-spec',
+              id: 'git-branch-policy',
               order: 10,
               inject: (sessionId) => ({ sessionId }),
               locale: I18N_NS,
@@ -3602,13 +3652,13 @@ window.__ModuleLoader__.load({
           )
         );
         dsh.slots.inject('shell.overlay', () =>
-          dsh.slots.register({ name: 'shell.overlay', id: 'git-branch-spec-popover', order: 60, locale: I18N_NS }, QuickPopover)
+          dsh.slots.register({ name: 'shell.overlay', id: 'git-branch-policy-popover', order: 60, locale: I18N_NS }, QuickPopover)
         );
         // The full management panel is ALWAYS registered so the chip's
         // "打开完整面板" reaches it even when the sidebar icon is hidden
         // (entryLocation = settings).
         dsh.slots.inject('main', () =>
-          dsh.slots.register({ name: 'main', key: 'git-branch-spec', locale: I18N_NS }, PanelPage)
+          dsh.slots.register({ name: 'main', key: 'git-branch-policy', locale: I18N_NS }, PanelPage)
         );
 
         const locDisposers = [];
@@ -3627,7 +3677,7 @@ window.__ModuleLoader__.load({
             locDisposers.push(
               dsh.slots.inject('sidebar.panellist', () =>
                 dsh.slots.register(
-                  { name: 'sidebar.panellist', id: 'git-branch-spec', order: 6, locale: I18N_NS, label: () => tr('Git 分支规范') },
+                  { name: 'sidebar.panellist', id: 'git-branch-policy', order: 6, locale: I18N_NS, label: () => tr('Git 分支规范') },
                   SidebarIcon
                 )
               )
@@ -3637,7 +3687,7 @@ window.__ModuleLoader__.load({
           if (loc === 'both' || loc === 'settings') {
             locDisposers.push(
               dsh.slots.inject('settings.section', () =>
-                dsh.slots.register({ name: 'settings.section', id: 'git-branch-spec', order: 50, locale: I18N_NS, label: () => tr('Git 分支规范') }, PanelSection)
+                dsh.slots.register({ name: 'settings.section', id: 'git-branch-policy', order: 50, locale: I18N_NS, label: () => tr('Git 分支规范') }, PanelSection)
               )
             );
           }

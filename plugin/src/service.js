@@ -1,19 +1,20 @@
 // Shared operation layer — the single implementation used by both the panel HTTP
-// routes and the `git_branch_model` agent tool.
+// routes and the `git_branch_policy` agent tool.
 //
 // Model-state additions: the plugin keeps an authoritative, human-readable model
-// record at `<repo>/.dsh/config/dsh-git-branch-spec/branch-model.json` (local
+// record at `<repo>/.dsh/config/dsh-git-branch-policy/branch-model.json` (local
 // only, excluded via `.git/info/exclude`). `modelStatus` reads it (with a detect
 // fallback), `applyModel` applies or converts a model (config-level swap +
 // required long-lived branches), and `reconcile` repairs drift on panel open.
 
-import { promises as fsp, readFileSync } from 'node:fs';
+import { promises as fsp, readFileSync, constants as fsConstants } from 'node:fs';
 import { join, dirname, isAbsolute } from 'node:path';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { canCommit as policyCanCommit, classify as policyClassify } from '../scripts/branch-policy.mjs';
 import { wrapService } from './i18n.js';
+import { previewRepoTransform, applyRepoTransform } from './repo-transform.js';
 
 const MODELS = ['git-flow', 'github-flow', 'gitlab-flow', 'trunk-based'];
 const PLUGIN_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -64,7 +65,7 @@ function noModelNeedInput(previouslyDeclined = false) {
       modelChoices: MODEL_CHOICES,
       previouslyDeclined: !!previouslyDeclined,
       next: { action: 'ask-user', afterSelect: 'action=task-plan', afterDecline: 'action=model-choice' },
-      hint: '功能：这个仓库还没有选过分支模型，要不要用「Git 分支规范」由用户决定。\n下一步：用提问工具按 modelChoices 的 label + intro 列出四种模型，并给「这次先不用」「以后都不用」两个选项。\n下一步：用户选了某个模型 → git_branch_model action=select，成功后再调用 action=task-plan。\n下一步：选「这次先不用」→ action=model-choice choice=not-now，然后照常做当前任务（改动留在当前分支，用普通 git 提交，不建分支、不装提交保护）；这次不要再问。\n下一步：选「以后都不用」→ action=model-choice choice=disabled，此后不再问、插件不再介入。\n边界：用户没选之前不要替用户选模型，也不要为此停下任务。' + reminder,
+      hint: '功能：这个仓库还没有选过分支模型，要不要用「Git 分支规范」由用户决定。\n下一步：用提问工具按 modelChoices 的 label + intro 列出四种模型，并给「这次先不用」「以后都不用」两个选项。\n下一步：用户选了某个模型 → git_branch_policy action=select，成功后再调用 action=task-plan。\n下一步：选「这次先不用」→ action=model-choice choice=not-now，然后照常做当前任务（改动留在当前分支，用普通 git 提交，不建分支、不装提交保护）；这次不要再问。\n下一步：选「以后都不用」→ action=model-choice choice=disabled，此后不再问、插件不再介入。\n边界：用户没选之前不要替用户选模型，也不要为此停下任务。' + reminder,
     },
   };
 }
@@ -88,14 +89,49 @@ function hasGit() {
 }
 
 function recordPath(root) {
-  return join(root, '.dsh', 'config', 'dsh-git-branch-spec', 'branch-model.json');
+  return join(root, '.dsh', 'config', 'dsh-git-branch-policy', 'branch-model.json');
+}
+
+// Plugin renamed from dsh-git-branch-spec: existing repos keep their state under
+// the old folder name. Copy known files once, leaving the old folder intact.
+// A marker prevents intentionally deleted records from being resurrected.
+const LEGACY_CONFIG_DIR = 'dsh-git-branch-spec';
+const STATE_FILES = ['branch-model.json', 'version-policy.json', 'preferences.json', 'keep-uncommitted.json'];
+async function migrateLegacyState(root) {
+  const oldDir = join(root, '.dsh', 'config', LEGACY_CONFIG_DIR);
+  const newDir = join(root, '.dsh', 'config', 'dsh-git-branch-policy');
+  const marker = join(newDir, '.legacy-state-migrated');
+  for (const dir of [join(root, '.dsh'), join(root, '.dsh', 'config'), newDir]) {
+    try { if ((await fsp.lstat(dir)).isSymbolicLink()) throw new Error('State path is a symbolic link: ' + dir); }
+    catch (e) { if (e.code !== 'ENOENT') throw e; }
+  }
+  try { await fsp.access(marker); return; } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  let oldStat;
+  try { oldStat = await fsp.lstat(oldDir); } catch (e) { if (e.code === 'ENOENT') return; throw e; }
+  if (!oldStat.isDirectory() || oldStat.isSymbolicLink()) throw new Error('Legacy state directory is not a regular directory');
+  await fsp.mkdir(newDir, { recursive: true });
+  for (const name of STATE_FILES) {
+    const from = join(oldDir, name);
+    let stat;
+    try { stat = await fsp.lstat(from); } catch (e) { if (e.code === 'ENOENT') continue; throw e; }
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('Invalid legacy state file: ' + name);
+    try { JSON.parse(await fsp.readFile(from, 'utf8')); }
+    catch (e) { throw new Error('Cannot migrate legacy state ' + name + ': ' + e.message); }
+    try { await fsp.copyFile(from, join(newDir, name), fsConstants.COPYFILE_EXCL); }
+    catch (e) { if (e.code !== 'EEXIST') throw e; }
+  }
+  await fsp.writeFile(marker, '1\n', { flag: 'a' });
 }
 
 // ---- git hook guard -------------------------------------------------------
 // A git hook is the only layer that actually blocks a direct commit on a
 // long-lived branch; the assistant-side advice alone can be skipped.
-const GUARD_BEGIN = '# >>> dsh-git-branch-spec guard';
-const GUARD_END = '# <<< dsh-git-branch-spec guard';
+const GUARD_BEGIN = '# >>> dsh-git-branch-policy guard';
+const GUARD_END = '# <<< dsh-git-branch-policy guard';
+// Old folder-prefixed markers from before the rename; treated as ours so a
+// legacy managed hook is refreshed (or removed) instead of backed up as foreign.
+const LEGACY_GUARD_BEGIN = '# >>> dsh-git-branch-spec guard';
+const LEGACY_GUARD_END = '# <<< dsh-git-branch-spec guard';
 const GUARD_HOOKS = ['pre-commit', 'commit-msg'];
 
 function guardScriptPath() {
@@ -106,11 +142,11 @@ function guardBlock(hookName, scriptPath) {
   const q = scriptPath.replace(/"/g, '\\"');
   return [
     GUARD_BEGIN,
-    '# Managed by dsh-git-branch-spec. Toggle it from the plugin panel.',
+    '# Managed by dsh-git-branch-policy. Toggle it from the plugin panel.',
     'if command -v node >/dev/null 2>&1; then',
     '  node "' + q + '" ' + hookName + ' || exit $?',
     'else',
-    '  echo "dsh-git-branch-spec: node 不在 PATH，无法校验主分支保护；本次按放行处理。" >&2',
+    '  echo "dsh-git-branch-policy: node 不在 PATH，无法校验主分支保护；本次按放行处理。" >&2',
     'fi',
     'if [ -x "$(dirname "$0")/' + hookName + '.dsh-backup" ]; then',
     '  "$(dirname "$0")/' + hookName + '.dsh-backup" "$@" || exit $?',
@@ -185,6 +221,7 @@ async function readHeadName(gitDir) {
 
 async function readRecord(cwd, rootOverride) {
   const root = rootOverride || (await gitRoot(cwd));
+  await migrateLegacyState(root);
   try {
     return JSON.parse(await fsp.readFile(recordPath(root), 'utf8'));
   } catch {}
@@ -212,11 +249,12 @@ async function writeRecord(cwd, data) {
 
 // 用户批准的版本升级规则单独存放，避免切换分支模型重写 branch-model.json 时丢失。
 function versionPolicyPath(root) {
-  return join(root, '.dsh', 'config', 'dsh-git-branch-spec', 'version-policy.json');
+  return join(root, '.dsh', 'config', 'dsh-git-branch-policy', 'version-policy.json');
 }
 
 async function readVersionPolicy(cwd, rootOverride) {
   const root = rootOverride || (await gitRoot(cwd));
+  await migrateLegacyState(root);
   try {
     const rec = JSON.parse(await fsp.readFile(versionPolicyPath(root), 'utf8'));
     if (rec && rec.approved === true && VERSION_RULES.includes(rec.rule)) return { rule: rec.rule };
@@ -236,11 +274,12 @@ async function writeVersionPolicy(cwd, rule) {
 // hooksOptOut remembers a user who turned 提交保护 off (do not auto-reinstall);
 // versionPolicyDeferred remembers "暂不设置" for the version rule.
 function preferencesPath(root) {
-  return join(root, '.dsh', 'config', 'dsh-git-branch-spec', 'preferences.json');
+  return join(root, '.dsh', 'config', 'dsh-git-branch-policy', 'preferences.json');
 }
 
 async function readPreferences(cwd, rootOverride) {
   const root = rootOverride || (await gitRoot(cwd));
+  await migrateLegacyState(root);
   try {
     const rec = JSON.parse(await fsp.readFile(preferencesPath(root), 'utf8'));
     return rec && typeof rec === 'object' ? rec : {};
@@ -439,7 +478,7 @@ async function isDirty(cwd) {
 }
 
 function keepUncommittedPath(root) {
-  return join(root, '.dsh', 'config', 'dsh-git-branch-spec', 'keep-uncommitted.json');
+  return join(root, '.dsh', 'config', 'dsh-git-branch-policy', 'keep-uncommitted.json');
 }
 function normalizeStatusPath(p) {
   return String(p || '').trim().replace(/\\/g, '/').replace(/^\.\//, '');
@@ -463,6 +502,7 @@ function isKeptPath(paths, p) {
   return false;
 }
 async function readKeepUncommitted(root) {
+  await migrateLegacyState(root);
   try {
     const j = JSON.parse(await fsp.readFile(keepUncommittedPath(root), 'utf8'));
     const list = Array.isArray(j) ? j : Array.isArray(j && j.paths) ? j.paths : [];
@@ -612,6 +652,23 @@ async function dropGittownConfig(cwd) {
 }
 
 export function createService({ client, adapter, defaultCwd, i18n }) {
+  const previews = new Map();
+  async function transformPreview(cwd, model, renames = {}) {
+    const result = await previewRepoTransform(cwd, model, renames);
+    if (result.ok) {
+      previews.set(result.plan.token, JSON.stringify(result.plan));
+      if (previews.size > 100) previews.delete(previews.keys().next().value);
+    }
+    return result;
+  }
+  async function transformApply(cwd, plan, confirm) {
+    if (typeof plan === 'string') {
+      const stored = previews.get(plan);
+      if (!stored) return { ok: false, error: 'Preview expired; generate a new plan.' };
+      plan = JSON.parse(stored);
+    }
+    return applyRepoTransform(cwd, plan, confirm === true);
+  }
   async function cwdFor(agent) {
     try {
       const ensured = await adapter.ensureWorkingDirectory(agent);
@@ -874,7 +931,8 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
   // write the new one, ensure required long-lived branches). `shared` still
   // requests a committable .gitflow for git-flow.
   async function select(cwd, model, opts = {}) {
-    const r = await applyModel(cwd, model, true, { shared: !!opts.shared, fromReconcile: !!opts.fromReconcile });
+    const r = await applyModel(cwd, model, true, opts);
+    if (r && r.needConfirm) return r;
     if (r && r.ok) {
       const d = r.data || {};
       return {
@@ -889,7 +947,7 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
         },
       };
     }
-    return { ok: false, error: (r && r.error) || 'select failed' };
+    return r || { ok: false, error: 'select failed' };
   }
 
   // Create a branch honoring the effective model: git-flow uses typed start
@@ -1023,7 +1081,51 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
   }
 
   function hasGuardBlock(text) {
-    return String(text || '').includes(GUARD_BEGIN);
+    const s = String(text || '');
+    return s.includes(GUARD_BEGIN) || s.includes(LEGACY_GUARD_BEGIN);
+  }
+
+  function guardBlockSpan(text) {
+    const src = String(text || '');
+    const i1 = src.indexOf(GUARD_BEGIN);
+    const i2 = src.indexOf(LEGACY_GUARD_BEGIN);
+    const start = i1 < 0 ? i2 : i2 < 0 ? i1 : Math.min(i1, i2);
+    if (start < 0) return null;
+    const endMarker = start === i1 ? GUARD_END : LEGACY_GUARD_END;
+    const end = src.indexOf(endMarker, start);
+    if (end < 0) throw new Error('Managed guard block is missing its end marker');
+    let stop = end + endMarker.length;
+    if (src[stop] === '\r') stop += 1;
+    if (src[stop] === '\n') stop += 1;
+    return { start, end: stop };
+  }
+
+  // Update legacy managed blocks without disturbing unrelated hook content.
+  // Keep the original hook as a backup before changing its script path.
+  async function refreshLegacyHooks(cwd) {
+    const dir = await hooksDir(cwd);
+    const refreshed = [];
+    if (!dir) return refreshed;
+    for (const hook of GUARD_HOOKS) {
+      const file = join(dir, hook);
+      let text;
+      try {
+        const stat = await fsp.lstat(file);
+        if (stat.isSymbolicLink()) throw new Error('Hook is a symbolic link: ' + file);
+        text = await fsp.readFile(file, 'utf8');
+      } catch (e) { if (e.code === 'ENOENT') continue; throw e; }
+      const start = text.indexOf(LEGACY_GUARD_BEGIN);
+      if (start < 0) continue;
+      const end = text.indexOf(LEGACY_GUARD_END, start);
+      if (end < 0 || text.indexOf(LEGACY_GUARD_BEGIN, start + 1) >= 0) throw new Error('Invalid legacy guard block: ' + file);
+      const backup = file + '.dsh-policy-migration-backup';
+      try { await fsp.copyFile(file, backup, fsConstants.COPYFILE_EXCL); }
+      catch (e) { if (e.code !== 'EEXIST') throw e; }
+      const next = text.slice(0, start) + guardBlock(hook, guardScriptPath()) + text.slice(end + LEGACY_GUARD_END.length);
+      await fsp.writeFile(file, next, 'utf8');
+      refreshed.push(hook);
+    }
+    return refreshed;
   }
 
   // Install (or refresh) the managed guard block into pre-commit /
@@ -1044,17 +1146,23 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
       try {
         existing = await fsp.readFile(file, 'utf8');
       } catch {}
-      if (existing && !hasGuardBlock(existing)) {
-        // Preserve a hook someone else owns; do not clobber an existing backup.
-        try {
-          await fsp.access(backup);
-        } catch {
-          await fsp.rename(file, backup);
-          try { await fsp.chmod(backup, 0o755); } catch {}
+      const block = guardBlock(hook, scriptPath) + '\n';
+      const span = guardBlockSpan(existing);
+      if (span) {
+        // Replace only the managed block and keep surrounding user lines.
+        await fsp.writeFile(file, existing.slice(0, span.start) + block + existing.slice(span.end), 'utf8');
+      } else {
+        if (existing) {
+          // Preserve a hook someone else owns; do not clobber an existing backup.
+          try {
+            await fsp.access(backup);
+          } catch {
+            await fsp.rename(file, backup);
+            try { await fsp.chmod(backup, 0o755); } catch {}
+          }
         }
+        await fsp.writeFile(file, '#!/bin/sh\n' + block, 'utf8');
       }
-      const body = '#!/bin/sh\n' + guardBlock(hook, scriptPath) + '\n';
-      await fsp.writeFile(file, body, 'utf8');
       try { await fsp.chmod(file, 0o755); } catch {}
       installed.push(hook);
     }
@@ -1100,6 +1208,13 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
         continue;
       }
       if (!hasGuardBlock(text)) continue;
+      const span = guardBlockSpan(text);
+      const remainder = text.slice(0, span.start) + text.slice(span.end);
+      if (remainder.replace(/^#!.*\r?\n/, '').trim()) {
+        await fsp.writeFile(file, remainder, 'utf8');
+        removed.push(hook);
+        continue;
+      }
       let hasBackup = true;
       try {
         await fsp.access(backup);
@@ -1212,7 +1327,7 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
     // 1) Park uncommitted work.
     let stashed = false;
     if (dirty) {
-      const s = await git(cwd, ['stash', 'push', '-u', '-m', 'dsh-git-branch-spec migrate']);
+      const s = await git(cwd, ['stash', 'push', '-u', '-m', 'dsh-git-branch-policy migrate']);
       if (!s.ok) return { ok: false, error: s.stderr.trim() || 'git stash failed' };
       stashed = true;
     }
@@ -1272,6 +1387,16 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
     if (prev && prev !== model && !convert) {
       return { ok: false, error: 'conversion requires confirmation' };
     }
+    let confirmedPlan = null;
+    if (!opts.fromReconcile) {
+      const plan = typeof opts.plan === 'string' && previews.has(opts.plan) ? JSON.parse(previews.get(opts.plan)) : opts.plan;
+      if (!plan || opts.confirm !== true || !['apply', 'skip'].includes(opts.transform)) {
+        const preview = await transformPreview(cwd, model, {});
+        return preview.ok ? { ok: false, needConfirm: true, plan: preview.plan, hint: 'Review the plan; explicitly confirm applying it or skipping repository transformation.' } : preview;
+      }
+      if (plan.model !== model || previews.get(plan.token) !== JSON.stringify(plan) || (await gitRoot(cwd)) !== plan.repo) return { ok: false, error: 'preview is invalid or belongs to another repository or model' };
+      confirmedPlan = plan;
+    }
     const removed = [];
     if (model === 'git-flow') {
       if (prev !== 'git-flow' && (await dropGittownConfig(cwd))) {
@@ -1280,20 +1405,27 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
     } else if (prev === 'git-flow' && (await dropGitflowConfig(cwd))) {
       removed.push('gitflow config');
     }
-    // Low-level write (never call `select` here — select delegates to applyModel).
+    // Low-level write only touches config, never branch refs, so a confirmed
+    // plan's branch OIDs stay valid when config is written first.
     const sel = await client.call('select', { model, shared: !!opts.shared, cwd });
     if (sel && sel.ok === false) return { ok: false, error: sel.message || sel.error || 'apply failed' };
-    const created = await ensureLongLived(cwd, model);
     await writeRecord(cwd, rulesFor(model));
     await ensureExclude(cwd);
     await writePreferences(cwd, { modelChoice: null, modelChoiceAt: null, hooksOptOut: false });
     const guard = opts.fromReconcile ? null : await installHooks(cwd);
+    if (opts.transform === 'apply' && confirmedPlan) {
+      const transformed = await transformApply(cwd, confirmedPlan, true);
+      if (!transformed.ok) return { ...transformed, modelApplied: true, data: { model, transformFailed: true, partialApplied: transformed.applied || [] } };
+      previews.delete(confirmedPlan.token);
+      const created = confirmedPlan.operations.filter((op) => op.type === 'create').map((op) => op.to);
+      return { ok: true, data: { model, converted: !!(prev && prev !== model), createdBranches: created, removedConfigs: removed, guard: guard && guard.data ? guard.data.installed : [], transformed: true } };
+    }
     return {
       ok: true,
       data: {
         model,
         converted: !!(prev && prev !== model),
-        createdBranches: created,
+        createdBranches: [],
         removedConfigs: removed,
         guard: guard && guard.data ? guard.data.installed : [],
       },
@@ -1342,12 +1474,13 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
   }
 
   // Open-time self-heal: adopt the detect result when there is no record,
-  // repair the engine config when it drifts from the record, ensure required
-  // long-lived branches, then report branch-naming violations.
+  // repair the engine config when it drifts from the record (without creating
+  // branches), then report branch-naming violations.
   async function reconcile(cwd) {
     const dd = await detect(cwd);
     const rec = await readRecord(cwd);
     const pref = await readPreferences(cwd);
+    const refreshedHooks = await refreshLegacyHooks(cwd);
     const choice = pref.modelChoice || null;
     if (choice === 'disabled') {
       return { ok: true, data: { model: null, adopted: false, repaired: false, removedConfigs: [], violations: [], branchCount: 0, modelChoice: 'disabled', status: await modelStatus(cwd) } };
@@ -1369,11 +1502,10 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
         } else {
           if (await dropGitflowConfig(cwd)) removed.push('gitflow config');
         }
-        const sel = await select(cwd, model, { fromReconcile: true });
+        const sel = await applyModel(cwd, model, true, { fromReconcile: true });
         if (sel && sel.ok === false) return { ok: false, error: sel.message || sel.error || 'reconcile failed' };
         repaired = true;
       }
-      await ensureLongLived(cwd, model);
       await writeRecord(cwd, rulesFor(model));
       await ensureExclude(cwd);
     }
@@ -1388,7 +1520,7 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
     } catch {}
     return {
       ok: true,
-      data: { model, adopted, repaired, removedConfigs: removed, violations, branchCount, modelChoice: choice, status: await modelStatus(cwd) },
+      data: { model, adopted, repaired, removedConfigs: removed, violations, branchCount, modelChoice: choice, refreshedHooks, status: await modelStatus(cwd) },
     };
   }
 
@@ -1499,7 +1631,7 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
         const c = await commitAll(cwd, '切换前提交未完成的改动');
         if (!c.ok) return { ok: false, code: 'commit-failed', error: '提交失败：' + (c.error || '') };
       } else if (mode === 'stash') {
-        const sp = await git(cwd, ['stash', 'push', '-u', '-m', 'dsh-git-branch-spec: 切换到 ' + n + ' 前暂存']);
+        const sp = await git(cwd, ['stash', 'push', '-u', '-m', 'dsh-git-branch-policy: 切换到 ' + n + ' 前暂存']);
         if (!sp.ok) return { ok: false, code: 'stash-failed', error: '暂存未提交改动失败：' + humanizeGitError(sp.stderr) };
         const co = await git(cwd, ['checkout', n]);
         if (!co.ok) return { ok: false, code: 'checkout-failed', error: humanizeGitError(co.stderr) || '切换分支失败' };
@@ -1652,7 +1784,7 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
         bump: null,
         choices: VERSION_RULE_CHOICES,
         next: { action: 'ask-user', afterSet: 'action=merge-status' },
-        hint: '功能：这个仓库还没有版本升级规则。\n下一步：用提问工具按 choices 的 label + intro 询问用户采用哪种规则，并给「暂不设置」选项。\n下一步：用户选择后调用 git_branch_model action=version-policy 带 versionRule=所选 id，然后重新调用 action=merge-status。\n下一步：用户选「暂不设置」→ 调用 action=version-policy 带 defer:true，本仓库记下这个选择；之后由你按会话/任务择时，想再问就先说理由，不要每轮必问。\n边界：用户未选择前不要建议或修改版本号。',
+        hint: '功能：这个仓库还没有版本升级规则。\n下一步：用提问工具按 choices 的 label + intro 询问用户采用哪种规则，并给「暂不设置」选项。\n下一步：用户选择后调用 git_branch_policy action=version-policy 带 versionRule=所选 id，然后重新调用 action=merge-status。\n下一步：用户选「暂不设置」→ 调用 action=version-policy 带 defer:true，本仓库记下这个选择；之后由你按会话/任务择时，想再问就先说理由，不要每轮必问。\n边界：用户未选择前不要建议或修改版本号。',
       };
     }
     const rule = policy.rule;
@@ -1722,7 +1854,7 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
         const c = await commitAll(cwd, '合并前提交未完成的改动');
         if (!c.ok) return { ok: false, code: 'commit-failed', error: '提交失败：' + (c.error || '') };
       } else if (mode === 'stash') {
-        const sp = await git(cwd, ['stash', 'push', '-u', '-m', 'dsh-git-branch-spec: 合并到 ' + target + ' 前暂存']);
+        const sp = await git(cwd, ['stash', 'push', '-u', '-m', 'dsh-git-branch-policy: 合并到 ' + target + ' 前暂存']);
         if (!sp.ok) return { ok: false, code: 'stash-failed', error: '暂存未提交改动失败：' + humanizeGitError(sp.stderr) };
         stashed = true;
       } else {
@@ -2033,7 +2165,7 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
     if (!adapter.worktreesAvailable()) throw new Error('worktrees service is unavailable in this profile');
     if (!agent) {
       throw new Error(
-        'creating a worktree needs a chat session — use the git_branch_model tool, or start the branch without a worktree'
+        'creating a worktree needs a chat session — use the git_branch_policy tool, or start the branch without a worktree'
       );
     }
     const t = type || (command ? command.split('.')[0] : '');
@@ -2061,6 +2193,8 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
     run,
     modelStatus,
     applyModel,
+    transformPreview,
+    transformApply,
     clearModel,
     reconcile,
     createBranch,

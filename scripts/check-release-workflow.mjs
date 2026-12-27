@@ -35,8 +35,8 @@ check(verifyIdx > publishIdx && publishIdx >= 0, 'release.yml 必须在 npm publ
 check(/node scripts\/verify-npm-source\.mjs[^\n]*--commit\s+\$\{\{\s*github\.sha\s*\}\}/.test(workflow), 'verify-npm-source.mjs 必须用 github.sha 校验 gitHead');
 
 const repo = String(pkg.repository?.url || '').replace(/^git\+/, '').replace(/\.git$/, '').replace(/\/+$/, '').toLowerCase();
-check(pkg.name === 'dsh-git-branch-spec', 'plugin/package.json 的 name 必须是 dsh-git-branch-spec');
-check(repo === 'https://github.com/casval-law/dsh-git-branch-spec', 'plugin/package.json 的 repository.url 必须指向 Casval-Law/dsh-git-branch-spec');
+check(pkg.name === 'dsh-git-branch-policy', 'plugin/package.json 的 name 必须是 dsh-git-branch-policy');
+check(repo === 'https://github.com/casval-law/dsh-git-branch-policy', 'plugin/package.json 的 repository.url 必须指向 Casval-Law/dsh-git-branch-policy');
 check(pkg.repository?.directory === 'plugin', 'plugin/package.json 的 repository.directory 必须是 plugin');
 check(pkg.publishConfig?.access === 'public', 'plugin/package.json 的 publishConfig.access 必须是 public');
 check(pkg.private !== true, 'plugin/package.json 不能是 private 包');
