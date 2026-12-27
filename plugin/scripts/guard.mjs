@@ -81,7 +81,7 @@ if (mergeHead) {
       ? '按模型规则，' + from + ' 应合入 ' + ((r.mergeTo && r.mergeTo.length) ? r.mergeTo.join('、') : '其声明的目标分支') + '。'
       : '长期分支之间只能按声明的晋级路径合流（如 develop → main）。'),
     '下一步：执行 git merge --abort 回到合并前状态，再按上面的规则重新合并。',
-    '边界：确认确需这样合并时，可用 DSH_GIT_BRANCH_SPEC_BYPASS=1 或 git merge --no-verify 临时绕过。',
+    '边界：确认确需这样合并时，可用 DSH_GIT_BRANCH_POLICY_BYPASS=1（或旧变量 DSH_GIT_BRANCH_SPEC_BYPASS=1）或 git merge --no-verify 临时绕过。',
   ]);
 }
 
@@ -93,5 +93,5 @@ block([
   '影响：这次提交没有生成，工作区改动保持原样，未丢失。',
   '下一步：新建一条临时分支并把改动带过去，例如 git switch -c feature/xxx。',
   '下一步：或切换到你已有的临时分支，再提交。',
-  '边界：确认确需直接提交时，可用 DSH_GIT_BRANCH_SPEC_BYPASS=1 或 git commit --no-verify 临时绕过。',
+  '边界：确认确需直接提交时，可用 DSH_GIT_BRANCH_POLICY_BYPASS=1（或旧变量 DSH_GIT_BRANCH_SPEC_BYPASS=1）或 git commit --no-verify 临时绕过。',
 ]);

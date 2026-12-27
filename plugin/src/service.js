@@ -1396,11 +1396,6 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
       }
       if (plan.model !== model || previews.get(plan.token) !== JSON.stringify(plan) || (await gitRoot(cwd)) !== plan.repo) return { ok: false, error: 'preview is invalid or belongs to another repository or model' };
       confirmedPlan = plan;
-      previews.delete(plan.token);
-      if (opts.transform === 'apply') {
-        const transformed = await transformApply(cwd, plan, true);
-        if (!transformed.ok) return transformed;
-      }
     }
     const removed = [];
     if (model === 'git-flow') {
@@ -1410,20 +1405,27 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
     } else if (prev === 'git-flow' && (await dropGitflowConfig(cwd))) {
       removed.push('gitflow config');
     }
-    // Low-level write (never call `select` here — select delegates to applyModel).
+    // Low-level write only touches config, never branch refs, so a confirmed
+    // plan's branch OIDs stay valid when config is written first.
     const sel = await client.call('select', { model, shared: !!opts.shared, cwd });
     if (sel && sel.ok === false) return { ok: false, error: sel.message || sel.error || 'apply failed' };
-    const created = opts.transform === 'apply' && confirmedPlan ? confirmedPlan.operations.filter((op) => op.type === 'create').map((op) => op.to) : [];
     await writeRecord(cwd, rulesFor(model));
     await ensureExclude(cwd);
     await writePreferences(cwd, { modelChoice: null, modelChoiceAt: null, hooksOptOut: false });
     const guard = opts.fromReconcile ? null : await installHooks(cwd);
+    if (opts.transform === 'apply' && confirmedPlan) {
+      const transformed = await transformApply(cwd, confirmedPlan, true);
+      if (!transformed.ok) return { ...transformed, modelApplied: true, data: { model, transformFailed: true, partialApplied: transformed.applied || [] } };
+      previews.delete(confirmedPlan.token);
+      const created = confirmedPlan.operations.filter((op) => op.type === 'create').map((op) => op.to);
+      return { ok: true, data: { model, converted: !!(prev && prev !== model), createdBranches: created, removedConfigs: removed, guard: guard && guard.data ? guard.data.installed : [], transformed: true } };
+    }
     return {
       ok: true,
       data: {
         model,
         converted: !!(prev && prev !== model),
-        createdBranches: created,
+        createdBranches: [],
         removedConfigs: removed,
         guard: guard && guard.data ? guard.data.installed : [],
       },
@@ -1472,8 +1474,8 @@ export function createService({ client, adapter, defaultCwd, i18n }) {
   }
 
   // Open-time self-heal: adopt the detect result when there is no record,
-  // repair the engine config when it drifts from the record, ensure required
-  // long-lived branches, then report branch-naming violations.
+  // repair the engine config when it drifts from the record (without creating
+  // branches), then report branch-naming violations.
   async function reconcile(cwd) {
     const dd = await detect(cwd);
     const rec = await readRecord(cwd);

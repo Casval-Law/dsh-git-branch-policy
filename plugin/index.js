@@ -1,6 +1,6 @@
-// Host half of the dsh-git-flow-manage bundle.
+// Host half of the dsh-git-branch-policy bundle.
 // Spawns the Rust sidecar, registers the `git_branch_policy` agent tool and the
-// /api/dsh-git-flow-manage HTTP routes that the settings panel calls.
+// /api/dsh-git-branch-policy HTTP routes that the settings panel calls.
 
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
