@@ -3,7 +3,7 @@
 // 上最新的 dsh-v* 标签。CI 与 release（npm publish 之前）都会运行；不通过就
 // 退出 1，提示先做适配。
 //
-// 用法: node scripts/check-dsh-compat.mjs [--latest dsh-v0.3.0-rc.2]
+// 用法: node scripts/check-dsh-compat.mjs [--latest dsh-v0.4.0-rc.1]
 //   --latest 跳过网络检索，供离线判断 / 单测注入。
 
 import { readFileSync } from 'node:fs';
@@ -108,7 +108,7 @@ async function fetchLatestDshTag() {
   if (process.env.GITHUB_TOKEN) {
     try {
       const r = await fetch(API, {
-        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'dsh-git-branch-spec', Authorization: 'Bearer ' + process.env.GITHUB_TOKEN },
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'dsh-git-branch-policy', Authorization: 'Bearer ' + process.env.GITHUB_TOKEN },
       });
       if (!r.ok) throw new Error('GitHub API HTTP ' + r.status);
       const list = await r.json();
@@ -122,7 +122,7 @@ async function fetchLatestDshTag() {
     }
   }
   try {
-    const r = await fetch(ATOM, { headers: { 'User-Agent': 'dsh-git-branch-spec' } });
+    const r = await fetch(ATOM, { headers: { 'User-Agent': 'dsh-git-branch-policy' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const text = await r.text();
     const tags = [...text.matchAll(/releases\/tag\/(dsh-v[0-9A-Za-z.\-]+)/g)].map((m) => m[1]);

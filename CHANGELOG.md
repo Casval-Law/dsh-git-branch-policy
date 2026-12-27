@@ -7,6 +7,13 @@ This file is intended to be generated automatically by
 [Conventional Commits](https://www.conventionalcommits.org/) once the project is
 published. Until then it is maintained manually.
 
+## [0.2.0] - 2026-12-27
+
+- 插件与包更名为 **dsh-git-branch-policy**：GitHub 仓库、npm 包名、bundle id、Agent 工具（`git_branch_policy`）、技能（`git-branch-policy`、`git-branch-policy-setup`）同步更名；中英文 README 顶部增加改名与旧仓/旧包弃用声明及迁移步骤。
+- 兼容 DSH 0.4：`engines.dsh` 放宽为 `>=0.3.0-rc.2 <0.5.0`；DSH 适配层支持 0.4 的 `workspaceRegistry.environments.mainDirectory` 并兼容旧工作区字段，已在隔离安装的 DSH 0.4.0-rc.1 实例上完成加载、sidecar 与路由冒烟验证。
+- 新增仓库改造：首次应用或转换分支模型时先生成改造预览（补建缺失长期分支、按用户明确指定的新名重命名本地分支），确认后执行或跳过；面板与小窗提供常驻「预览仓库改造」入口。应用模型与自动维护不再隐式创建分支。
+- 改名迁移保护：旧模型目录的配置一次性复制到新目录（带迁移标记，停用后不复活），旧提交保护仅替换标记区块并保留区块外用户脚本，旧客户端偏好自动承接；检测旧包仍在 Loader 中运行或状态未知时，服务端拦截写操作并在界面提示先停用旧包。
+
 ## [0.1.6] - 2026-12-20
 
 - 修复合并/切换等操作后输入框 chip 未立即显示当前分支的问题：操作成功响应即定向更新 chip，并以真实重读对账。

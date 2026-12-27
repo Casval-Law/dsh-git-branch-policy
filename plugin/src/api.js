@@ -1,4 +1,4 @@
-// HTTP routes for the settings panel: /api/dsh-git-branch-spec/*
+// HTTP routes for the settings panel: /api/dsh-git-branch-policy/*
 // Registered as a fetch-style WebResourceRoute (GET/HEAD only, so all params
 // travel in the query string).
 
@@ -57,18 +57,21 @@ export function registerRoutes(adapter, service) {
   const resource = async (request) => {
     const url = new URL(request.url, 'http://localhost');
     const q = url.searchParams;
-    const sub = url.pathname.replace('/api/dsh-git-branch-spec', '');
+    const sub = url.pathname.replace('/api/dsh-git-branch-policy', '');
     const cwd = q.get('cwd') || service.defaultCwd;
     try {
       if (sub === '/capabilities') return jsonResponse(await service.capabilities());
+      if (sub === '/coexist') return jsonResponse(service.coexistStatus ? service.coexistStatus() : { status: 'unknown' });
       if (sub === '/default') return jsonResponse(await service.defaultRepo());
       if (sub === '/overview') return jsonResponse(await service.overview(cwd));
       if (sub === '/watch') return jsonResponse(await service.repoRev(cwd));
       if (sub === '/events') return sseResponse(request, cwd);
       if (sub === '/detect') return jsonResponse(await service.detect(cwd));
       if (sub === '/model/status') return jsonResponse(await service.modelStatus(cwd));
+      if (sub === '/transform/preview') return jsonResponse(await service.transformPreview(cwd, q.get('model'), JSON.parse(q.get('renames') || '{}')));
+      if (sub === '/transform/apply') return jsonResponse(await service.transformApply(cwd, q.get('token') || JSON.parse(q.get('plan') || 'null'), q.get('confirm') === '1'));
       if (sub === '/model/apply')
-        return jsonResponse(await service.applyModel(cwd, q.get('model'), q.get('convert') === '1'));
+        return jsonResponse(await service.applyModel(cwd, q.get('model'), q.get('convert') === '1', { plan: q.get('token') || JSON.parse(q.get('plan') || 'null'), confirm: q.get('confirm') === '1', transform: q.get('transform') }));
       if (sub === '/model/clear') return jsonResponse(await service.clearModel(cwd));
       if (sub === '/model/reconcile') return jsonResponse(await service.reconcile(cwd));
       if (sub === '/branch/create')
@@ -105,7 +108,7 @@ export function registerRoutes(adapter, service) {
         return jsonResponse(await service.mergeBranch(cwd, q.get('branch'), q.get('into'), { mode: q.get('mode') || '' }));
       if (sub === '/audit') return jsonResponse(await service.audit(cwd));
       if (sub === '/select')
-        return jsonResponse(await service.select(cwd, q.get('model'), { shared: q.get('shared') === '1' }));
+        return jsonResponse(await service.select(cwd, q.get('model'), { shared: q.get('shared') === '1', plan: JSON.parse(q.get('plan') || 'null'), confirm: q.get('confirm') === '1', transform: q.get('transform') }));
       if (sub === '/run')
         return jsonResponse(
           await service.run(
@@ -130,7 +133,7 @@ export function registerRoutes(adapter, service) {
 
   return adapter.registerWebRoute({
     kind: 'prefix',
-    path: '/api/dsh-git-branch-spec',
+    path: '/api/dsh-git-branch-policy',
     resource,
   });
 }

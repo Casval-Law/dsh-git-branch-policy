@@ -28,13 +28,13 @@ function makeService(detectResult = { repo: true }) {
 }
 
 function writeModelRecord(dir, model) {
-  const p = join(dir, '.dsh', 'config', 'dsh-git-branch-spec');
+  const p = join(dir, '.dsh', 'config', 'dsh-git-branch-policy');
   mkdirSync(p, { recursive: true });
   writeFileSync(join(p, 'branch-model.json'), JSON.stringify({ schema: 1, model }));
 }
 
 function writeGitFlowRecord(dir) {
-  const p = join(dir, '.dsh', 'config', 'dsh-git-branch-spec');
+  const p = join(dir, '.dsh', 'config', 'dsh-git-branch-policy');
   mkdirSync(p, { recursive: true });
   writeFileSync(join(p, 'branch-model.json'), JSON.stringify({ schema: 1, model: 'git-flow' }));
 }
@@ -119,11 +119,14 @@ test('missing system git is its own state, not no-model or not-repo', async () =
 });
 
 
-test('select returns createdBranches and conversion flags in its data', async () => {
+test('select previews first and creates branches only after confirmation', async () => {
   const dir = makeRepo();
   try {
     const svc = makeService();
-    const r = await svc.select(dir, 'git-flow');
+    const preview = await svc.select(dir, 'git-flow');
+    assert.equal(preview.needConfirm, true);
+    assert.equal(execFileSync('git', ['branch', '--list', 'develop'], { cwd: dir, encoding: 'utf8' }).trim(), '');
+    const r = await svc.select(dir, 'git-flow', { plan: preview.plan, confirm: true, transform: 'apply' });
     assert.equal(r.ok, true);
     assert.ok(Array.isArray(r.data.createdBranches));
     assert.ok(r.data.createdBranches.includes('develop'));
@@ -276,7 +279,7 @@ test('切换前预检列出会被覆盖的文件，并给出先提交/暂存两�
     assert.equal(ok.data.stashRestored, false);
     assert.match(ok.data.warning, /stash/);
     assert.equal(readFileSync(join(dir, 'README.md'), 'utf8').replace(/\r\n/g, '\n'), 'other\n');
-    assert.match(execFileSync('git', ['stash', 'list'], { cwd: dir }).toString(), /dsh-git-branch-spec/);
+    assert.match(execFileSync('git', ['stash', 'list'], { cwd: dir }).toString(), /dsh-git-branch-policy/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -303,7 +306,7 @@ test('切换前选先提交，则改动落地后顺利切换', async () => {
 test('capabilities 的 version 是插件版本，sidecar 版本单独放在 coreVersion', async () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const svc = createService({
-    client: { call: async (method) => (method === 'capabilities' ? { name: 'dsh-git-branch-spec-core', version: '0.1.0', protocol: 1 } : {}) },
+    client: { call: async (method) => (method === 'capabilities' ? { name: 'dsh-git-branch-policy-core', version: '0.1.0', protocol: 1 } : {}) },
     adapter: { ensureWorkingDirectory: async () => undefined, listWorkspacePaths: () => [] },
     defaultCwd: '',
   });
@@ -311,7 +314,7 @@ test('capabilities 的 version 是插件版本，sidecar 版本单独放在 core
   assert.equal(caps.version, pkg.version);
   assert.equal(caps.coreVersion, '0.1.0');
   assert.equal(caps.protocol, 1);
-  assert.equal(caps.name, 'dsh-git-branch-spec-core');
+  assert.equal(caps.name, 'dsh-git-branch-policy-core');
 });
 
 function addVersionManifest(dir) {
@@ -341,7 +344,7 @@ test('版本升级规则首次询问并持久化，批准后才在 merge-status 
     assert.equal(rd.data.versionAdvice.suggestedVersion, null);
     assert.equal(rd.data.versionAdvice.choices.length, 4);
     assert.match(rd.data.versionAdvice.hint, /提问/);
-    const policyPath = join(dir, '.dsh', 'config', 'dsh-git-branch-spec', 'version-policy.json');
+    const policyPath = join(dir, '.dsh', 'config', 'dsh-git-branch-policy', 'version-policy.json');
     assert.equal(existsSync(policyPath), false);
     const bad = await svc.versionPolicy(dir, 'auto');
     assert.equal(bad.ok, false);
@@ -396,12 +399,13 @@ test('版本建议按用户批准规则计算，已升版本的节点不重复�
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('git_branch_model 暴露 version-policy 动作，助手规则包含版本升级建议', async () => {
+test('git_branch_policy 暴露 version-policy 动作，助手规则包含版本升级建议', async () => {
   let def;
   const adapter = { registerTool(d) { def = d; return () => {}; } };
   const calls = [];
   const fakeService = { cwdFor: async () => '/tmp/x', versionPolicy: async (cwd, rule) => { calls.push([cwd, rule]); return { ok: true, data: { rule } }; } };
   registerTool(adapter, fakeService, null);
+  assert.equal(def.name, 'git_branch_policy');
   assert.ok(def.parameters.properties.action.enum.includes('version-policy'));
   assert.ok(def.parameters.properties.versionRule);
   const out = await def.execute({ action: 'version-policy', versionRule: 'semver', cwd: '/tmp/x' }, {});
@@ -429,7 +433,7 @@ test('model-choice not-now 被记住，task-plan 带 previouslyDeclined，且不
     assert.equal(st.data.modelChoice, 'not-now');
     assert.equal(st.data.effectiveModel, null);
     assert.equal(st.data.source, 'not-now');
-    assert.equal(existsSync(join(dir, '.dsh', 'config', 'dsh-git-branch-spec', 'preferences.json')), true);
+    assert.equal(existsSync(join(dir, '.dsh', 'config', 'dsh-git-branch-policy', 'preferences.json')), true);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -446,7 +450,7 @@ test('model-choice disabled：task-plan 不再提问，reconcile 不自动采纳
     const reco = await svc.reconcile(dir);
     assert.equal(reco.data.model, null);
     assert.equal(reco.data.modelChoice, 'disabled');
-    assert.equal(existsSync(join(dir, '.dsh', 'config', 'dsh-git-branch-spec', 'branch-model.json')), false);
+    assert.equal(existsSync(join(dir, '.dsh', 'config', 'dsh-git-branch-policy', 'branch-model.json')), false);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -458,7 +462,50 @@ test('clearModel 后是已停用，reconcile 不会再自动采纳', async () =>
     assert.equal(r.data.modelChoice, 'disabled');
     const reco = await svc.reconcile(dir);
     assert.equal(reco.data.model, null);
-    assert.equal(existsSync(join(dir, '.dsh', 'config', 'dsh-git-branch-spec', 'branch-model.json')), false);
+    assert.equal(existsSync(join(dir, '.dsh', 'config', 'dsh-git-branch-policy', 'branch-model.json')), false);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('旧包仓库状态只迁移一次，停用后不会复活旧模型', async () => {
+  const dir = makeRepo();
+  try {
+    const oldDir = join(dir, '.dsh', 'config', 'dsh-git-branch-spec');
+    const newDir = join(dir, '.dsh', 'config', 'dsh-git-branch-policy');
+    mkdirSync(oldDir, { recursive: true });
+    writeFileSync(join(oldDir, 'branch-model.json'), JSON.stringify({ schema: 1, model: 'github-flow' }));
+    writeFileSync(join(oldDir, 'preferences.json'), JSON.stringify({ hooksOptOut: true }));
+    writeFileSync(join(oldDir, 'version-policy.json'), JSON.stringify({ schema: 1, rule: 'manual', approved: true }));
+    writeFileSync(join(oldDir, 'keep-uncommitted.json'), JSON.stringify({ schema: 1, paths: ['secret.txt'] }));
+    const svc = makeService();
+    assert.equal((await svc.modelStatus(dir)).data.effectiveModel, 'github-flow');
+    for (const name of ['branch-model.json', 'preferences.json', 'version-policy.json', 'keep-uncommitted.json']) {
+      assert.equal(readFileSync(join(newDir, name), 'utf8'), readFileSync(join(oldDir, name), 'utf8'));
+    }
+    await svc.clearModel(dir);
+    assert.equal(existsSync(join(newDir, 'branch-model.json')), false);
+    assert.equal((await svc.modelStatus(dir)).data.modelChoice, 'disabled');
+    assert.equal(existsSync(join(newDir, 'branch-model.json')), false);
+    assert.equal(existsSync(join(oldDir, 'branch-model.json')), true);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('迁移旧提交保护只替换插件区块并保留其他钩子内容', async () => {
+  const dir = makeRepo();
+  try {
+    const oldDir = join(dir, '.dsh', 'config', 'dsh-git-branch-spec');
+    mkdirSync(oldDir, { recursive: true });
+    writeFileSync(join(oldDir, 'branch-model.json'), JSON.stringify({ schema: 1, model: 'github-flow' }));
+    const hook = join(dir, '.git', 'hooks', 'pre-commit');
+    const original = '#!/bin/sh\necho before\n# >>> dsh-git-branch-spec guard\nnode old-guard.mjs pre-commit\n# <<< dsh-git-branch-spec guard\necho after\n';
+    writeFileSync(hook, original);
+    const svc = makeService();
+    await svc.reconcile(dir);
+    const updated = readFileSync(hook, 'utf8');
+    assert.match(updated, /echo before/);
+    assert.match(updated, /echo after/);
+    assert.match(updated, /dsh-git-branch-policy guard/);
+    assert.doesNotMatch(updated, /old-guard.mjs/);
+    assert.equal(readFileSync(hook + '.dsh-policy-migration-backup', 'utf8'), original);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

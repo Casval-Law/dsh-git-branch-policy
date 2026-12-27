@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = dirname(here);
 const repoRoot = dirname(pluginRoot);
-const REPO_BLOB = 'https://github.com/Casval-Law/dsh-git-branch-spec/blob/main/';
-const RAW_BLOB = 'https://raw.githubusercontent.com/Casval-Law/dsh-git-branch-spec/main/';
+const REPO_BLOB = 'https://github.com/Casval-Law/dsh-git-branch-policy/blob/main/';
+const RAW_BLOB = 'https://raw.githubusercontent.com/Casval-Law/dsh-git-branch-policy/main/';
 const PAIRS = [
   { src: join(repoRoot, 'README.md'), dest: join(pluginRoot, 'docs', 'DETAIL.md'), label: 'README.md' },
   { src: join(repoRoot, 'README.en.md'), dest: join(pluginRoot, 'docs', 'DETAIL.en.md'), label: 'README.en.md' },
@@ -29,9 +29,9 @@ for (const p of PAIRS) {
 // 只在 DETAIL 中换成等价的纯 Markdown 头，README 本身保持不变。
 const DETAIL_HEADERS = {
   'README.md': [
-    "# dsh-git-branch-spec",
+    "# dsh-git-branch-policy",
     "",
-    "![dsh-git-branch-spec icon](./plugin/icon.svg)",
+    "![dsh-git-branch-policy icon](./plugin/icon.svg)",
     "",
     "**Git 分支规范化 —— 高效优雅地管理仓库**",
     "",
@@ -41,12 +41,12 @@ const DETAIL_HEADERS = {
     "",
     "[![简体中文](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-B85645.svg)](./README.md) [![English](https://img.shields.io/badge/lang-English-3771A4.svg)](./README.en.md)",
     "",
-    "[![npm 版本](https://img.shields.io/npm/v/dsh-git-branch-spec.svg?label=version&color=B56C43)](https://www.npmjs.com/package/dsh-git-branch-spec) [![npm 月下载量](https://img.shields.io/npm/dm/dsh-git-branch-spec.svg?label=downloads&color=8A674F)](https://www.npmjs.com/package/dsh-git-branch-spec) [![CI](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml) [![GitHub 星标数](https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-spec.svg?label=stars&color=3B77A1)](https://github.com/Casval-Law/dsh-git-branch-spec/stargazers) [![MIT 许可证](https://img.shields.io/badge/license-MIT-478164.svg)](./LICENSE) [![支持的 DSH 版本：>=0.3.0-rc.2 <0.4.0](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe)](https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions)",
+    "[![npm 版本](https://img.shields.io/npm/v/dsh-git-branch-policy.svg?label=version&color=B56C43)](https://www.npmjs.com/package/dsh-git-branch-policy) [![npm 月下载量](https://img.shields.io/npm/dm/dsh-git-branch-policy.svg?label=downloads&color=8A674F)](https://www.npmjs.com/package/dsh-git-branch-policy) [![CI](https://github.com/Casval-Law/dsh-git-branch-policy/actions/workflows/ci.yml/badge.svg)](https://github.com/Casval-Law/dsh-git-branch-policy/actions/workflows/ci.yml) [![GitHub 星标数](https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-policy.svg?label=stars&color=3B77A1)](https://github.com/Casval-Law/dsh-git-branch-policy/stargazers) [![MIT 许可证](https://img.shields.io/badge/license-MIT-478164.svg)](./LICENSE) [![支持的 DSH 版本：>=0.3.0-rc.2 <0.5.0](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe)](https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions)",
   ].join('\n'),
   'README.en.md': [
-    "# dsh-git-branch-spec",
+    "# dsh-git-branch-policy",
     "",
-    "![dsh-git-branch-spec icon](./plugin/icon.svg)",
+    "![dsh-git-branch-policy icon](./plugin/icon.svg)",
     "",
     "**Git branching model specification — manage repositories efficiently and elegantly**",
     "",
@@ -56,7 +56,7 @@ const DETAIL_HEADERS = {
     "",
     "[![简体中文](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-B85645.svg)](./README.md) [![English](https://img.shields.io/badge/lang-English-3771A4.svg)](./README.en.md)",
     "",
-    "[![npm version](https://img.shields.io/npm/v/dsh-git-branch-spec.svg?label=version&color=B56C43)](https://www.npmjs.com/package/dsh-git-branch-spec) [![npm monthly downloads](https://img.shields.io/npm/dm/dsh-git-branch-spec.svg?label=downloads&color=8A674F)](https://www.npmjs.com/package/dsh-git-branch-spec) [![CI](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-spec.svg?label=stars&color=3B77A1)](https://github.com/Casval-Law/dsh-git-branch-spec/stargazers) [![MIT license](https://img.shields.io/badge/license-MIT-478164.svg)](./LICENSE) [![Supported DSH versions: >=0.3.0-rc.2 <0.4.0](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe)](https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions)",
+    "[![npm version](https://img.shields.io/npm/v/dsh-git-branch-policy.svg?label=version&color=B56C43)](https://www.npmjs.com/package/dsh-git-branch-policy) [![npm monthly downloads](https://img.shields.io/npm/dm/dsh-git-branch-policy.svg?label=downloads&color=8A674F)](https://www.npmjs.com/package/dsh-git-branch-policy) [![CI](https://github.com/Casval-Law/dsh-git-branch-policy/actions/workflows/ci.yml/badge.svg)](https://github.com/Casval-Law/dsh-git-branch-policy/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-policy.svg?label=stars&color=3B77A1)](https://github.com/Casval-Law/dsh-git-branch-policy/stargazers) [![MIT license](https://img.shields.io/badge/license-MIT-478164.svg)](./LICENSE) [![Supported DSH versions: >=0.3.0-rc.2 <0.5.0](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe)](https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions)",
   ].join('\n'),
 };
 

@@ -1,6 +1,6 @@
 {
-  "name": "dsh-git-branch-spec",
-  "version": "0.1.6",
+  "name": "dsh-git-branch-policy",
+  "version": "0.2.0",
   "private": false,
   "type": "module",
   "description": "A task-driven Git branching model specification and automation plugin for DSH.",
@@ -11,12 +11,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Casval-Law/dsh-git-branch-spec.git",
+    "url": "git+https://github.com/Casval-Law/dsh-git-branch-policy.git",
     "directory": "plugin"
   },
-  "homepage": "https://github.com/Casval-Law/dsh-git-branch-spec#readme",
+  "homepage": "https://github.com/Casval-Law/dsh-git-branch-policy#readme",
   "bugs": {
-    "url": "https://github.com/Casval-Law/dsh-git-branch-spec/issues"
+    "url": "https://github.com/Casval-Law/dsh-git-branch-policy/issues"
   },
   "keywords": [
     "dsh",
@@ -30,7 +30,7 @@
   ],
   "engines": {
     "node": ">=24.22.3",
-    "dsh": ">=0.3.0-rc.2 <0.4.0"
+    "dsh": ">=0.3.0-rc.2 <0.5.0"
   },
   "publishConfig": {
     "access": "public"

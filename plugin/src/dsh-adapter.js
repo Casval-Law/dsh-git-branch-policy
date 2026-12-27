@@ -6,6 +6,8 @@
 // instead of the raw cordis context. When DSH changes an API, change this
 // file (and the client-side adapter block in client.js) only.
 
+import { detectLegacyConflict } from './coexist.js';
+
 export function createDshAdapter(ctx) {
   function service(name) {
     try {
@@ -24,6 +26,8 @@ export function createDshAdapter(ctx) {
   }
 
   return {
+    legacyConflict() { return detectLegacyConflict({ get: (name) => (name === 'loader' ? service('loader') : undefined) }); },
+
     effect(fn) {
       return ctx.effect(fn);
     },
@@ -54,7 +58,11 @@ export function createDshAdapter(ctx) {
       if (!reg || typeof reg.list !== 'function') return [];
       const out = [];
       for (const w of reg.list() || []) {
-        const p = w && (w.path || w.directory);
+        let p;
+        if (w && w.defaultEnvironmentId && reg.environments && typeof reg.environments.mainDirectory === 'function') {
+          try { p = reg.environments.mainDirectory(w.defaultEnvironmentId); } catch {}
+        }
+        if (!p) p = w && (w.path || w.directory);
         if (p) out.push(p);
       }
       return out;

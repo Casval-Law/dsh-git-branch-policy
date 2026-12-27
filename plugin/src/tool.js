@@ -1,11 +1,11 @@
-// The `git_branch_model` agent tool. One operation set, shared with the panel.
+// The `git_branch_policy` agent tool. One operation set, shared with the panel.
 
 import { localizeDeep, localizeToolDefinition, translateHostString } from './i18n.js';
 
 // Agent-tool actions that can move HEAD or refs; after a successful execution
 // the revision hub is poked so the composer chip / popover / panel refresh
 // without waiting for focus or a polling tick (ADR 0017).
-const MUTATING_ACTIONS = new Set(['select', 'run', 'ensure-branch', 'create', 'switch', 'rename', 'delete', 'merge', 'guard', 'model-choice']);
+const MUTATING_ACTIONS = new Set(['select', 'transform-apply', 'run', 'ensure-branch', 'create', 'switch', 'rename', 'delete', 'merge', 'guard', 'model-choice']);
 
 export function registerTool(adapter, service, i18n) {
   async function runTool(args, exec) {
@@ -19,7 +19,7 @@ export function registerTool(adapter, service, i18n) {
   }
 
   const definition = {
-    name: 'git_branch_model',
+    name: 'git_branch_policy',
     description:
       'Select and manage a Git branch model for the current repository: detect the active model/config, select a model (git-flow / GitHub Flow / GitLab Flow / trunk-based), audit branch names against the model, run branch commands, and decide the branch for pending changes. All engines are ported locally (Rust); no external git-town/git-flow CLI is required.',
     parameters: {
@@ -28,15 +28,18 @@ export function registerTool(adapter, service, i18n) {
       properties: {
         action: {
           type: 'string',
-          enum: ['detect', 'select', 'audit', 'run', 'ensure-branch', 'task-plan', 'create', 'switch', 'rename', 'delete', 'merge', 'merge-status', 'version-policy', 'model-choice', 'guard', 'migrate-to-topic'],
+          enum: ['detect', 'select', 'transform-preview', 'transform-apply', 'audit', 'run', 'ensure-branch', 'task-plan', 'create', 'switch', 'rename', 'delete', 'merge', 'merge-status', 'version-policy', 'model-choice', 'guard', 'migrate-to-topic'],
           description:
             'detect: inspect repo/config; select: apply a branch model; audit: check branch names; run: execute a branch command; ensure-branch: decide where pending changes belong; task-plan: read-only plan after the user states a task (current branch, unmerged candidates, suggested type/name); when it returns needInput reason "no-model", ask the user whether to select a branch model (see modelChoices) — if they decline, record it with action=model-choice and carry on with the task in plain git (never stop the task); if reason "model-disabled", the plugin stays out of the way; merge-status: readiness plus versionAdvice (if status is "needs-policy", you may ask the user to choose a version rule from versionAdvice.choices — include a "not now" option recorded with action=version-policy defer:true, after which do not ask every time); version-policy: read or save the user-approved version bump rule (versionRule), never assume one before the user chooses; switch/rename/delete/merge: branch operations (rename/delete/merge need confirmation).',
         },
         model: {
           type: 'string',
           enum: ['git-flow', 'github-flow', 'gitlab-flow', 'trunk-based'],
-          description: 'Model for action=select.',
+          description: 'Model for select or transform-preview.',
         },
+        renames: { type: 'object', additionalProperties: { type: 'string' }, description: 'Explicit source-to-target local branch names chosen by the user for transform-preview. Never infer names.' },
+        plan: { type: 'object', additionalProperties: true, description: 'Complete unchanged plan returned by transform-preview or select.' },
+        transform: { type: 'string', enum: ['apply', 'skip'], description: 'For select: apply the reviewed repository transformation, or skip it while applying the model.' },
         engine: {
           type: 'string',
           enum: ['gitflow', 'gittown'],
@@ -100,7 +103,7 @@ export function registerTool(adapter, service, i18n) {
         confirm: {
           type: 'boolean',
           description:
-            'Set true to actually perform a flagged high-risk action (model conversion via select, or a *.finish command via run) after the user confirmed the preview. Without it those actions return needConfirm and do not execute.',
+            'Explicit confirmation required for select and transform-apply after reviewing the exact plan, and for high-risk commands.',
         },
         cwd: { type: 'string', description: 'Repository directory; defaults to the session directory.' },
       },
@@ -123,22 +126,10 @@ export function registerTool(adapter, service, i18n) {
         case 'audit':
           return service.audit(cwd);
         case 'select': {
-          const status = await service.modelStatus(cwd);
-          const cur = status && status.data && status.data.effectiveModel;
-          if (cur && args.model && cur !== args.model && !args.confirm) {
-            return {
-              ok: false,
-              needConfirm: true,
-              action: 'select',
-              from: cur,
-              to: args.model,
-              effects: '功能：清除旧引擎配置，写入新模型配置，按新模型补建必需的长期分支。',
-              risks: '边界：不删除任何旧分支（如 develop 变为普通分支）。\n影响：只改配置与分支引用，不提交工作区改动。',
-              hint: '功能：这是模型转换。\n下一步：先用提问工具向用户确认。\n下一步：用户同意后带 confirm:true 重新调用。',
-            };
-          }
-          return service.select(cwd, args.model, { shared: args.shared });
+          return service.select(cwd, args.model, { shared: args.shared, plan: args.plan, confirm: args.confirm, transform: args.transform });
         }
+        case 'transform-preview': return service.transformPreview(cwd, args.model, args.renames || {});
+        case 'transform-apply': return service.transformApply(cwd, args.plan, args.confirm);
         case 'run': {
           const cmd = String(args.command || '');
           // Destructive / merge-ending commands: git-flow *.finish; Git Town ship/kill/prune.

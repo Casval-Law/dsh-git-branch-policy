@@ -124,7 +124,7 @@ fn handle(req: Request, default_cwd: &Path) -> Response {
     match req.method.as_str() {
         "version" => Response::result(
             id,
-            json!({ "name": "dsh-git-branch-spec-core", "version": env!("CARGO_PKG_VERSION"), "protocol": 1 }),
+            json!({ "name": "dsh-git-branch-policy-core", "version": env!("CARGO_PKG_VERSION"), "protocol": 1 }),
         ),
         "capabilities" => Response::result(id, capabilities()),
         "detect" => Response::result(id, detect(cwd)),
@@ -134,7 +134,7 @@ fn handle(req: Request, default_cwd: &Path) -> Response {
             let o = match model {
                 "git-flow" => {
                     let shared = p.get("shared").and_then(|v| v.as_bool()).unwrap_or(false);
-                    gitflow::commands::init::run(cwd, shared, true)
+                    gitflow::commands::init::run(cwd, shared, false)
                 }
                 other if ModelKind::parse(other).is_some() => gittown::select(cwd, other),
                 _ => Outcome::err(format!("unknown model: {model}")),
@@ -165,7 +165,7 @@ fn handle(req: Request, default_cwd: &Path) -> Response {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().skip(1).any(|a| a == "--version" || a == "version") {
-        println!("dsh-git-branch-spec-core {}", env!("CARGO_PKG_VERSION"));
+        println!("dsh-git-branch-policy-core {}", env!("CARGO_PKG_VERSION"));
         return;
     }
 
@@ -193,3 +193,4 @@ fn main() {
         let _ = out.flush();
     }
 }
+

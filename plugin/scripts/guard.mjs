@@ -8,7 +8,7 @@
 // Exit 0 = allow, exit 1 = block. Bypass: DSH_GIT_BRANCH_SPEC_BYPASS=1 or
 // `git commit --no-verify` / `git merge --no-verify`.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { canCommit, canMerge, classify } from './branch-policy.mjs';
@@ -21,7 +21,7 @@ function git(args) {
   }
 }
 
-const bypass = process.env.DSH_GIT_BRANCH_SPEC_BYPASS;
+const bypass = process.env.DSH_GIT_BRANCH_POLICY_BYPASS || process.env.DSH_GIT_BRANCH_SPEC_BYPASS;
 if (bypass === '1' || String(bypass || '').toLowerCase() === 'true') process.exit(0);
 
 const root = git(['rev-parse', '--show-toplevel']);
@@ -29,9 +29,14 @@ if (!root) process.exit(0);
 
 let record = null;
 try {
-  record = JSON.parse(readFileSync(join(root, '.dsh', 'config', 'dsh-git-branch-spec', 'branch-model.json'), 'utf8'));
+  record = JSON.parse(readFileSync(join(root, '.dsh', 'config', 'dsh-git-branch-policy', 'branch-model.json'), 'utf8'));
 } catch {
-  process.exit(0);
+  // Before the new plugin first opens this repository, the old state still
+  // governs it. Once migration completes, never revive deleted old state.
+  const marker = join(root, '.dsh', 'config', 'dsh-git-branch-policy', '.legacy-state-migrated');
+  if (!existsSync(marker)) {
+    try { record = JSON.parse(readFileSync(join(root, '.dsh', 'config', 'dsh-git-branch-spec', 'branch-model.json'), 'utf8')); } catch {}
+  }
 }
 if (!record || !record.model) process.exit(0);
 

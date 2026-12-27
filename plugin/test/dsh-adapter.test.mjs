@@ -38,14 +38,14 @@ test('dsh adapter routes every host service through one object', async () => {
   assert.deepEqual(a.listWorkspacePaths(), ['/a', '/b']);
   assert.equal(a.worktreesAvailable(), true);
   assert.deepEqual(await a.createWorktree('ag', { name: 'x', from: 'main' }), { agent: 'ag', name: 'x', from: 'main' });
-  a.registerTool({ name: 'git_branch_model' });
-  a.registerCommand({ name: 'git-branch-spec' });
-  const r = a.registerWebRoute({ kind: 'prefix', path: '/api/dsh-git-branch-spec' });
+  a.registerTool({ name: 'git_branch_policy' });
+  a.registerCommand({ name: 'git-branch-policy' });
+  const r = a.registerWebRoute({ kind: 'prefix', path: '/api/dsh-git-branch-policy' });
   assert.equal(typeof r, 'function');
   const route = ctx.log.find((x) => Array.isArray(x) && x[0] === 'route')[1];
   assert.equal(route.auth, 'anonymous');
   a.registerSkills([{ name: 's1' }, { name: 's2' }]);
-  a.addPromptSection({ name: 'git-branch-spec', order: 500, text: 'x' });
+  a.addPromptSection({ name: 'git-branch-policy', order: 500, text: 'x' });
   assert.ok(ctx.log.some((x) => Array.isArray(x) && x[0] === 'skill' && x[1] === 's1'));
   assert.ok(ctx.log.some((x) => Array.isArray(x) && x[0] === 'prompt'));
 });
@@ -61,25 +61,36 @@ test('dsh adapter is a no-op when optional services are absent', async () => {
   assert.equal(typeof a.addPromptSection({}), 'function');
 });
 
-test('semver range: engines.dsh covers 0.3.0-rc.2 but not 0.4.0 or older rc', () => {
-  const range = '>=0.3.0-rc.2 <0.4.0';
+test('workspace paths use 0.4 environments and retain older host fallback', () => {
+  const registry = {
+    list: () => [{ defaultEnvironmentId: 'one' }, { defaultEnvironmentId: 'missing' }, { defaultEnvironmentId: 'two' }, { path: '/legacy' }],
+    environments: { mainDirectory: (id) => { if (id === 'missing') throw new Error('unknown'); return '/' + id; } },
+  };
+  const adapter = createDshAdapter({ get: (name) => name === 'workspaceRegistry' ? registry : undefined });
+  assert.deepEqual(adapter.listWorkspacePaths(), ['/one', '/two', '/legacy']);
+});
+
+test('semver range: engines.dsh covers the 0.3 and 0.4 lines but not older rc or 0.5', () => {
+  const range = '>=0.3.0-rc.2 <0.5.0';
   assert.equal(satisfiesRange('0.3.0-rc.2', range), true);
   assert.equal(satisfiesRange('0.3.0', range), true);
   assert.equal(satisfiesRange('0.4.0-alpha.1', range), true);
+  assert.equal(satisfiesRange('0.4.0-rc.1', range), true);
+  assert.equal(satisfiesRange('0.4.0', range), true);
   assert.equal(satisfiesRange('0.3.0-rc.1', range), false);
-  assert.equal(satisfiesRange('0.4.0', range), false);
+  assert.equal(satisfiesRange('0.5.0', range), false);
   assert.equal(parseSemver('nope'), null);
   assert.equal(compareSemver('0.3.0-rc.2', '0.3.0'), -1);
-  assert.equal(pickLatestDshTag(['dsh-v0.3.0-rc.1', 'dsh-v0.3.0-rc.2', 'v9.0.0']), 'dsh-v0.3.0-rc.2');
+  assert.equal(pickLatestDshTag(['dsh-v0.3.0-rc.1', 'dsh-v0.4.0-rc.1', 'v9.0.0']), 'dsh-v0.4.0-rc.1');
   assert.equal(pickLatestDshTag(['x']), null);
 });
 
 test('check-dsh-compat CLI exits 0 for the covered tag and 1 for a newer one', () => {
   const cli = fileURLToPath(new URL('../../scripts/check-dsh-compat.mjs', import.meta.url));
-  const ok = spawnSync(process.execPath, [cli, '--latest', 'dsh-v0.3.0-rc.2'], { encoding: 'utf8' });
+  const ok = spawnSync(process.execPath, [cli, '--latest', 'dsh-v0.4.0-rc.1'], { encoding: 'utf8' });
   assert.equal(ok.status, 0);
   assert.match(ok.stdout, /OK/);
-  const bad = spawnSync(process.execPath, [cli, '--latest', 'dsh-v0.4.0'], { encoding: 'utf8' });
+  const bad = spawnSync(process.execPath, [cli, '--latest', 'dsh-v0.5.0'], { encoding: 'utf8' });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /FAIL/);
 });

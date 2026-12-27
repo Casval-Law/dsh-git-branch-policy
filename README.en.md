@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="./plugin/icon.svg" width="56" height="56" alt="dsh-git-branch-spec icon" />
-  <h1>dsh-git-branch-spec</h1>
+  <img src="./plugin/icon.svg" width="56" height="56" alt="dsh-git-branch-policy icon" />
+  <h1>dsh-git-branch-policy</h1>
   <p><strong>Git branching model specification — manage repositories efficiently and elegantly</strong></p>
   <p>A task-driven Git branching model specification and automation plugin for DSH.</p>
   <p>Four mainstream branch models · Task-driven · Automated management</p>
@@ -9,22 +9,23 @@
     <a href="./README.en.md"><img src="https://img.shields.io/badge/lang-English-3771A4.svg" alt="English" /></a>
   </p>
   <p>
-    <a href="https://www.npmjs.com/package/dsh-git-branch-spec"><img src="https://img.shields.io/npm/v/dsh-git-branch-spec.svg?label=version&amp;color=B56C43" alt="npm version" /></a>
-    <a href="https://www.npmjs.com/package/dsh-git-branch-spec"><img src="https://img.shields.io/npm/dm/dsh-git-branch-spec.svg?label=downloads&amp;color=8A674F" alt="npm monthly downloads" /></a>
-    <a href="https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml"><img src="https://github.com/Casval-Law/dsh-git-branch-spec/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="https://github.com/Casval-Law/dsh-git-branch-spec/stargazers"><img src="https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-spec.svg?label=stars&amp;color=3B77A1" alt="GitHub stars" /></a>
+    <a href="https://www.npmjs.com/package/dsh-git-branch-policy"><img src="https://img.shields.io/npm/v/dsh-git-branch-policy.svg?label=version&amp;color=B56C43" alt="npm version" /></a>
+    <a href="https://www.npmjs.com/package/dsh-git-branch-policy"><img src="https://img.shields.io/npm/dm/dsh-git-branch-policy.svg?label=downloads&amp;color=8A674F" alt="npm monthly downloads" /></a>
+    <a href="https://github.com/Casval-Law/dsh-git-branch-policy/actions/workflows/ci.yml"><img src="https://github.com/Casval-Law/dsh-git-branch-policy/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://github.com/Casval-Law/dsh-git-branch-policy/stargazers"><img src="https://img.shields.io/github/stars/Casval-Law/dsh-git-branch-policy.svg?label=stars&amp;color=3B77A1" alt="GitHub stars" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-478164.svg" alt="MIT license" /></a>
-    <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img src="https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe" alt="Supported DSH versions: &gt;=0.3.0-rc.2 &lt;0.4.0" /></a>
+    <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img src="https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe" alt="Supported DSH versions: &gt;=0.3.0-rc.2 &lt;0.5.0" /></a>
   </p>
 </div>
 
+> **Repository renamed**: This repository was originally `dsh-git-branch-spec` and has been renamed to **`dsh-git-branch-policy`**. The old repository (github.com/Casval-Law/dsh-git-branch-spec) and the old npm package (`dsh-git-branch-spec`) are **deprecated**; please use the new repository (github.com/Casval-Law/dsh-git-branch-policy) and the new package (npm package `dsh-git-branch-policy`). The old package keeps one final `0.1.7` migration-notice release; after the repository rename, old links redirect to the new repository.
 
 
 ---
 
 
 
-**Git Branching Spec (dsh-git-branch-spec)** is a community plugin for DeepSeek Harness: choose one of git-flow / GitHub Flow / GitLab Flow / trunk-based for a repository, and the plugin maintains branches **task-driven** according to that model — self-healing configuration when opened, planning branches after the user states a task, and asking you to confirm when a merge is ready.
+**Git Branch Policy (dsh-git-branch-policy)** is a community plugin for DeepSeek Harness: choose one of git-flow / GitHub Flow / GitLab Flow / trunk-based for a repository, and the plugin maintains branches **task-driven** according to that model — self-healing configuration when opened, planning branches after the user states a task, and asking you to confirm when a merge is ready.
 
 The backend is a Rust sidecar (ported from [git-flow-next](https://github.com/gittower/git-flow-next) and [Git Town](https://github.com/gittower/git-town)); the frontend is a JS panel for DSH.
 
@@ -67,13 +68,15 @@ The **UI is bilingual in Simplified Chinese and English**: it follows the curren
 
 
 
+> **Migrating from the old package**: Install the new package, disable the old package in plugin management, and then enable the new one. Open the new panel once for each repository and check its model and commit protection before removing the old package. Do not enable both versions together.
+
 ## Quick Install
 
 ```sh
-dsh plugin --profile web add dsh-git-branch-spec@latest
+dsh plugin --profile web add dsh-git-branch-policy@latest
 ```
 
-Restart the corresponding DSH instance after installing; the desktop app can use its plugin management UI. Requires DSH `>=0.3.0-rc.2 <0.4.0` and Node.js `>=24.22.3`; see [Installation](#installation) for other install methods.
+Restart the corresponding DSH instance after installing; the desktop app can use its plugin management UI. Requires DSH `>=0.3.0-rc.2 <0.5.0` and Node.js `>=24.22.3`; see [Installation](#installation) for other install methods.
 
 
 
@@ -153,14 +156,14 @@ Operations that follow the specification (for example, creating and switching to
 
 - **Bilingual UI (Chinese / English)**: built-in Simplified Chinese and English, following the current DSH UI language (system language by default); Chinese shows the Chinese UI, English or any other non-Chinese language shows the English UI, with no manual language switch. Agent tool descriptions and results, skills, prompt section, ask options and error messages are bilingual too; switching language updates the panel immediately, while static Agent-side content updates after reloading the plugin or restarting.
 - **Four selectable models**: git-flow, GitHub Flow, GitLab Flow, trunk-based; each model introduction includes a collapsible branch rules table (Branch type / Starts from / Merges into / Allowed changes / Lifetime).
-- **Authoritative record of the current model**: stored in the local repository file `.dsh/config/dsh-git-branch-spec/branch-model.json` (readable JSON, not committed, excluded via `.git/info/exclude`); precisely distinguishes trunk-based from GitHub Flow.
+- **Authoritative record of the current model**: stored in the local repository file `.dsh/config/dsh-git-branch-policy/branch-model.json` (readable JSON, not committed, excluded via `.git/info/exclude`); precisely distinguishes trunk-based from GitHub Flow.
 - **Self-healing on open**: opening the panel / popover automatically detects or adopts existing config, repairs config drift, creates missing required long-lived branches (git-flow's `develop`, GitLab Flow's `staging` / `production`), and audits branch names.
-- **Task-driven, never guesses intent**: after the user states a task, the Agent first calls `git_branch_model` `task-plan`; if exactly one candidate clearly matches, reuse it; if the task maps to one type and yields a valid name, create it. Create / switch directly when confident and tell the user; ask only when types are ambiguous, several candidates are equally relevant, or the task is unclear. The plugin does not watch file changes and never creates branches automatically.
+- **Task-driven, never guesses intent**: after the user states a task, the Agent first calls `git_branch_policy` `task-plan`; if exactly one candidate clearly matches, reuse it; if the task maps to one type and yields a valid name, create it. Create / switch directly when confident and tell the user; ask only when types are ambiguous, several candidates are equally relevant, or the task is unclear. The plugin does not watch file changes and never creates branches automatically.
 - **Branch preview and switch preflight**: the full panel and composer popover list local branches with role, start point, merge target, ahead / behind and latest commit; before switching, preflight lists every local change that would be overwritten by the target branch and offers "Commit first and switch", "Stash and switch" and "Cancel"; if restoring the stash conflicts, changes stay intact in the stash and a note is shown.
 - **Confirm when mergeable, complete locally**: when a topic branch can merge cleanly into its parent, the plugin offers "Merge into X" and a confirmation dialog lists the repository commit state; merging happens locally only, without pushing or deleting the merged branch (it is kept and marked "merged"); uncommitted items can be individually marked "Decided not to commit yet", and only uncommitted items block merging.
 - **Branch health and one-click cleanup**: the branch card summarizes "N branches · M merged and ready to clean · K task branches with unmerged commits" and can clean up merged topic branches at once (shows the list first, deletes local branches only, never touches long-lived branches); rename and delete also require confirmation, and deleting an unmerged branch warns twice that it is irreversible.
-- **Agent collaboration and commit protection**: registers the `git_branch_model` tool, the `git-branch-spec` skill and a prompt section; after applying a model it enables commit protection in `.git/hooks` (`pre-commit` for direct commits, `commit-msg` for merges), blocks direct commits on long-lived branches and non-compliant merges according to model policy, and explains which branch to merge into or how to temporarily bypass (`DSH_GIT_BRANCH_SPEC_BYPASS=1` or `--no-verify`); trunk-based allows direct commits to `main`; existing hooks are backed up and chained afterwards, and disabling the model restores everything. Commit protection is disclosed in plain words in the confirmation box; it is never switched on automatically when an existing configuration is adopted, and stays off after you remove it until you re-enable it.
-- **Version bump advice**: when the task is complete and preparing to merge, `git_branch_model` `merge-status` returns `versionAdvice` with the current version, suggested version and reason; the first time it asks the user to choose a version rule from `versionAdvice.choices` (Strict semantic versioning / Semantic, always bump / Always patch / No automatic suggestion) and saves the approved rule to the local repository file `.dsh/config/dsh-git-branch-spec/version-policy.json`, then advises by that rule; the plugin only advises and never changes versions without confirmation.
+- **Agent collaboration and commit protection**: registers the `git_branch_policy` tool, the `git-branch-policy` skill and a prompt section; after applying a model it enables commit protection in `.git/hooks` (`pre-commit` for direct commits, `commit-msg` for merges), blocks direct commits on long-lived branches and non-compliant merges according to model policy, and explains which branch to merge into or how to temporarily bypass (`DSH_GIT_BRANCH_SPEC_BYPASS=1` or `--no-verify`); trunk-based allows direct commits to `main`; existing hooks are backed up and chained afterwards, and disabling the model restores everything. Commit protection is disclosed in plain words in the confirmation box; it is never switched on automatically when an existing configuration is adopted, and stays off after you remove it until you re-enable it.
+- **Version bump advice**: when the task is complete and preparing to merge, `git_branch_policy` `merge-status` returns `versionAdvice` with the current version, suggested version and reason; the first time it asks the user to choose a version rule from `versionAdvice.choices` (Strict semantic versioning / Semantic, always bump / Always patch / No automatic suggestion) and saves the approved rule to the local repository file `.dsh/config/dsh-git-branch-policy/version-policy.json`, then advises by that rule; the plugin only advises and never changes versions without confirmation.
 - **Reversible and safe boundaries**: both the panel and popover offer "Disable branch model", which clears only plugin config and the model record — no branch deletion, no commits; all repository operations happen locally, with no pushing and no remote creation.
 
 The branch list, health summary, merge prompts and results in the UI all come from live reads of the local repository, not presets; the model record and deferred whitelist are written only to local repository config and are never committed. Branches outside management are allowed but marked.
@@ -175,25 +178,25 @@ The branch list, health summary, merge prompts and results in the UI all come fr
 
 ### Install in DeepSeek Harness (Web / Desktop) (Recommended)
 
-Search for `dsh-git-branch-spec` in the **Add plugin** wizard and click **Install**. The installation includes the prebuilt Rust core (win-x64) — no build needed. The desktop app can also install through its plugin management UI.
+Search for `dsh-git-branch-policy` in the **Add plugin** wizard and click **Install**. The installation includes the prebuilt Rust core (win-x64) — no build needed. The desktop app can also install through its plugin management UI.
 
 | Dark mode | Light mode |
 |:---:|:---:|
-| [![Dark-mode desktop "Add plugin" dialog: entering dsh-git-branch-spec and choosing an install source](./docs/images/en/desktop-install-dark.png)](./docs/images/en/desktop-install-dark.png) | [![Light-mode desktop "Add plugin" dialog: the same install screen](./docs/images/en/desktop-install-light.png)](./docs/images/en/desktop-install-light.png) |
+| [![Dark-mode desktop "Add plugin" dialog: entering dsh-git-branch-policy and choosing an install source](./docs/images/en/desktop-install-dark.png)](./docs/images/en/desktop-install-dark.png) | [![Light-mode desktop "Add plugin" dialog: the same install screen](./docs/images/en/desktop-install-light.png)](./docs/images/en/desktop-install-light.png) |
 
-In the desktop app's "Add plugin" dialog, enter `dsh-git-branch-spec`, choose an install source (such as "Mainland China mirror") and click **Install**.
+In the desktop app's "Add plugin" dialog, enter `dsh-git-branch-policy`, choose an install source (such as "Mainland China mirror") and click **Install**.
 
 ### Install with the `dsh` CLI
 
 ```sh
 # Install the latest version into the web profile
-dsh plugin --profile web add dsh-git-branch-spec@latest
+dsh plugin --profile web add dsh-git-branch-policy@latest
 
 # Or install a fixed version (currently released: 0.1.3)
-dsh plugin --profile web add dsh-git-branch-spec@0.1.3
+dsh plugin --profile web add dsh-git-branch-policy@0.1.3
 
 # Update to the latest version
-dsh plugin --profile web update dsh-git-branch-spec@latest
+dsh plugin --profile web update dsh-git-branch-policy@latest
 ```
 
 Restart the corresponding DSH instance after installing or updating.
@@ -217,9 +220,9 @@ Install this repository's `plugin/` directory as the plugin (choose that directo
 | Entry point | Purpose |
 | --- | --- |
 | **Branch icon** button on the left of the composer | Open the popover: view status / current model, select and apply or convert a model, preview and switch branches, create a branch manually, open the full panel |
-| Sidebar **Git Branching Spec** icon | Open the full panel (entry location is configurable: both / sidebar only / settings only) |
-| **Settings → Git Branching Spec** | Full panel |
-| Agent tool `git_branch_model` | task-plan / create / switch / rename / delete / merge / merge-status / version-policy / detect / select / audit / run / ensure-branch |
+| Sidebar **Git Branch Policy** icon | Open the full panel (entry location is configurable: both / sidebar only / settings only) |
+| **Settings → Git Branch Policy** | Full panel |
+| Agent tool `git_branch_policy` | task-plan / create / switch / rename / delete / merge / merge-status / version-policy / detect / select / audit / run / ensure-branch |
 
 ### First use
 
@@ -238,7 +241,7 @@ Install this repository's `plugin/` directory as the plugin (choose that directo
 
 ### Task-driven branch management
 
-- Trigger: **after the user states a task**, the Agent first calls `git_branch_model` `action=task-plan` (with the task description) and gets the current branch, unmerged candidate branches, and suggested type and name. The plugin no longer watches file changes and never creates branches by itself.
+- Trigger: **after the user states a task**, the Agent first calls `git_branch_policy` `action=task-plan` (with the task description) and gets the current branch, unmerged candidate branches, and suggested type and name. The plugin no longer watches file changes and never creates branches by itself.
 - Act directly when confident and tell the user: if exactly one candidate clearly matches the task, switch to it; if the task maps to one type and yields a valid name, create and switch to it.
 - Ask only when unsure: ambiguous types, no name derivable from the task, several equally relevant candidates, or no candidates and an unclear task — the Agent uses the question tool to let you choose.
 - Merge: when a topic branch can merge cleanly into its parent, offer it; after confirmation merge locally (no push, **no branch deletion** — the merged branch is kept and marked "merged" and can be deleted explicitly when needed); deleting a branch requires confirmation, and unmerged branches warn twice that deletion is irreversible.
@@ -247,7 +250,7 @@ Install this repository's `plugin/` directory as the plugin (choose that directo
 - Refresh: after switching / creating / renaming / deleting / merging branches, the composer chip and popover sync immediately; the full panel's branch card has a "Refresh" button on the right of its title row to reload branches, model and merge state at any time; when the window regains focus or becomes visible, both the full panel and popover refresh automatically (covering external operations such as `git switch` in a terminal).
 - Commit protection: after applying a model, the plugin enables commit protection in `.git/hooks` according to the branch type's policy (`pre-commit` for direct commits, `commit-msg` for merges). Direct commits on long-lived branches and merges outside the flow rules (e.g. feature directly into main in git-flow) are rejected, with guidance on which branch to merge into or how to temporarily bypass (`DSH_GIT_BRANCH_SPEC_BYPASS=1` or `--no-verify`). trunk-based allows direct commits to main; unmanaged branches are allowed but marked. Existing hooks are backed up and chained afterwards; disabling the model restores everything.
 - One-click migration: when on a long-lived branch with uncommitted changes, both the panel and popover offer "Migrate to new branch" to move the changes (optionally with unpushed commits) to a new temporary branch, leaving the main branch clean.
-- Record: the current model is recorded in `.dsh/config/dsh-git-branch-spec/branch-model.json` and is not committed with the repository.
+- Record: the current model is recorded in `.dsh/config/dsh-git-branch-policy/branch-model.json` and is not committed with the repository.
 
 ### Non-Git directories
 
@@ -255,7 +258,7 @@ When the workspace is not a git repository, the full panel still renders every c
 
 ## Settings
 
-Open **Settings → Git Branching Spec**, or enter the full panel from the sidebar / composer popover. The plugin provides no color, tree-style or other appearance settings; the actual options and defaults are:
+Open **Settings → Git Branch Policy**, or enter the full panel from the sidebar / composer popover. The plugin provides no color, tree-style or other appearance settings; the actual options and defaults are:
 
 | Item | Default | Description |
 | --- | --- | --- |
@@ -264,7 +267,7 @@ Open **Settings → Git Branching Spec**, or enter the full panel from the sideb
 | Auto-maintenance | Enabled after applying a model | Self-heal config, audit names and create missing required long-lived branches when opening the panel / popover |
 | Commit protection | Enabled after applying a model | Writes repository `.git/hooks/pre-commit` and `commit-msg`; disabling the model removes the commit protection and restores original hooks |
 
-The entry location is saved in browser / desktop `localStorage` (key `dsh-git-branch-spec.entryLocation`); the branch model record and deferred whitelist live in the local repository `.dsh/config/dsh-git-branch-spec/`. The panel never pushes, never commits automatically, and never deletes a branch without confirmation.
+The entry location is saved in browser / desktop `localStorage` (key `dsh-git-branch-policy.entryLocation`); the branch model record and deferred whitelist live in the local repository `.dsh/config/dsh-git-branch-policy/`. The panel never pushes, never commits automatically, and never deletes a branch without confirmation.
 
 No language setting is needed: the plugin follows the current DSH UI language (system language by default); Chinese shows the Chinese UI, English or any other non-Chinese language shows the English UI. Switching DSH language updates the panel immediately; static Agent-side content updates after reloading the plugin or restarting.
 
@@ -276,10 +279,10 @@ No language setting is needed: the plugin follows the current DSH UI language (s
 
 ## Compatibility and Data
 
-- **Compatibility range**: `plugin/package.json` `engines.dsh` declares `>=0.3.0-rc.2 <0.4.0` and `engines.node` declares `>=24.22.3`; currently adapted to DSH 0.3.0-rc.2. All DSH host interface calls are centralized in the **DSH adapter layer** (`plugin/src/dsh-adapter.js` and `createClientDshAdapter` in `plugin/client.js`), so DSH upgrades only touch that layer.
-- **Prebuilt core**: the npm package includes the win-x64 Rust sidecar (`plugin/bin/dsh-git-branch-spec-core.exe`); other platforms need to rebuild following "Development and Verification". The npm package is the `plugin/` directory; `plugin/bin` is not committed to git but is included in the npm package.
+- **Compatibility range**: `plugin/package.json` `engines.dsh` declares `>=0.3.0-rc.2 <0.5.0` and `engines.node` declares `>=24.22.3`; verified in an isolated DSH 0.4.0-rc.1 runtime. All DSH host interface calls are centralized in the **DSH adapter layer** (`plugin/src/dsh-adapter.js` and `createClientDshAdapter` in `plugin/client.js`), so DSH upgrades only touch that layer.
+- **Prebuilt core**: the npm package includes the win-x64 Rust sidecar (`plugin/bin/dsh-git-branch-policy-core.exe`); other platforms need to rebuild following "Development and Verification". The npm package is the `plugin/` directory; `plugin/bin` is not committed to git but is included in the npm package.
 - **Versioning**: the single source is `plugin/package.json` `version`, synced by `scripts/sync-version.mjs` to root `package.json`, `VERSION` in `plugin/client.js` and the status line in `CONTRIBUTING.md`; `npm run check:version` verifies there is no drift. The full panel shows the plugin version; the sidecar core version is only exposed as `coreVersion` on `/capabilities` for diagnostics.
-- **Local data**: the model record is `<repo>/.dsh/config/dsh-git-branch-spec/branch-model.json`, and the deferred whitelist is `keep-uncommitted.json` in the same directory; both are written only locally and excluded via `.git/info/exclude`. Entry location is stored in `localStorage`.
+- **Local data**: the model record is `<repo>/.dsh/config/dsh-git-branch-policy/branch-model.json`, and the deferred whitelist is `keep-uncommitted.json` in the same directory; both are written only locally and excluded via `.git/info/exclude`. Entry location is stored in `localStorage`.
 - **Commit protection**: after applying a model, commit protection is installed in `<repo>/.git/hooks/pre-commit` and `commit-msg`; existing hooks are backed up and chained afterwards. Disabling the branch model (`clearModel`) removes the commit protection and restores original hooks; disabling the model in the panel before uninstalling is recommended.
 - **No network side effects**: the plugin needs no network at runtime, makes no network requests, does not push or create remotes; merging happens locally only. Uninstalling does not automatically clear `localStorage` preferences; clear them manually or reinstall to overwrite when needed.
 - **UI language**: the client reads the current UI language through DSH `ctx.locale`; Chinese (`zh` / `zh-*`) shows Simplified Chinese, all other languages fall back to English. The host side (Agent tools, skills, prompts and returned messages) first reads the language preference from DSH settings, then `DSH_LANG` / `LC_ALL` / `LC_MESSAGES` / `LANG` and the system locale, likewise mapping only Chinese to `zh` and everything else to `en`.
@@ -311,7 +314,7 @@ No language setting is needed: the plugin follows the current DSH UI language (s
 To clean up commit protection and the model record in repositories before uninstalling, click "Disable branch model" in the panel first; then run:
 
 ```sh
-dsh plugin --profile web remove dsh-git-branch-spec
+dsh plugin --profile web remove dsh-git-branch-policy
 ```
 
 Restart the corresponding instance; the desktop app can use its plugin management UI. No need to delete the whole DSH profile.
@@ -333,7 +336,7 @@ npm run check:coverage     # Port coverage / provenance guard
 npm run check:ui-state     # UI transient-state contract
 npm run check:async-stale  # Async request staleness guard
 npm run check:version      # Version single-source consistency
-node scripts/check-dsh-compat.mjs --latest dsh-v0.3.0-rc.2  # DSH compatibility check (omit --latest to use the newest dsh-v* GitHub Release tag)
+node scripts/check-dsh-compat.mjs --latest dsh-v0.4.0-rc.1  # DSH compatibility check (omit --latest to use the newest dsh-v* GitHub Release tag)
 node plugin/scripts/setup.mjs  # Install self-check (node/git/sidecar)
 node scripts/build-core.mjs    # Build and copy the win-x64 sidecar into plugin/bin
 ```

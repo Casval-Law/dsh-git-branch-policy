@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Model-record helper for dsh-git-branch-spec. Keeps the local, readable model
-// record (.dsh/config/dsh-git-branch-spec/branch-model.json) in shape and
+// Model-record helper for dsh-git-branch-policy. Keeps the local, readable model
+// record (.dsh/config/dsh-git-branch-policy/branch-model.json) in shape and
 // excluded from git.
 // Usage:
 //   node scripts/branch-model.mjs list
@@ -91,7 +91,9 @@ async function ensureExclude(root) {
 async function main() {
   const [cmd, arg] = process.argv.slice(2);
   const root = repoRoot();
-  const p = join(root, '.dsh', 'config', 'dsh-git-branch-spec', 'branch-model.json');
+  const p = join(root, '.dsh', 'config', 'dsh-git-branch-policy', 'branch-model.json');
+  const previous = join(root, '.dsh', 'config', 'dsh-git-branch-spec', 'branch-model.json');
+  const marker = join(root, '.dsh', 'config', 'dsh-git-branch-policy', '.legacy-state-migrated');
   const legacy = join(root, '.dsh', 'config', 'branch-model.json');
   if (cmd === 'list') {
     console.log(MODELS.join('\n'));
@@ -99,15 +101,18 @@ async function main() {
   }
   if (cmd === 'status') {
     let rec = null;
+    let source = p;
     try {
       rec = JSON.parse(await fs.readFile(p, 'utf8'));
     } catch {
       try {
-        rec = JSON.parse(await fs.readFile(legacy, 'utf8'));
+        try { await fs.access(marker); source = legacy; } catch { source = previous; }
+        try { rec = JSON.parse(await fs.readFile(source, 'utf8')); }
+        catch { source = legacy; rec = JSON.parse(await fs.readFile(source, 'utf8')); }
       } catch {}
     }
     if (rec) {
-      console.log('record: ' + p);
+      console.log('record: ' + source);
       console.log(JSON.stringify(rec, null, 2));
     } else {
       console.log('no record at ' + p);
@@ -119,7 +124,7 @@ async function main() {
       console.error('usage: branch-model.mjs set <' + MODELS.join('|') + '>');
       process.exit(2);
     }
-    await fs.mkdir(join(root, '.dsh', 'config', 'dsh-git-branch-spec'), { recursive: true });
+    await fs.mkdir(join(root, '.dsh', 'config', 'dsh-git-branch-policy'), { recursive: true });
     await fs.writeFile(p, JSON.stringify(rulesFor(arg), null, 2) + '\n', 'utf8');
     await ensureExclude(root);
     console.log('wrote ' + p + ' (model=' + arg + ')');

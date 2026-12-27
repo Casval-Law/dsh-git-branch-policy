@@ -58,7 +58,7 @@ function resolveCommit(commit, version) {
 async function fetchJson(url) {
   let res;
   try {
-    res = await fetch(url, { headers: { 'User-Agent': 'dsh-git-branch-spec-release-check', Accept: 'application/json' } });
+    res = await fetch(url, { headers: { 'User-Agent': 'dsh-git-branch-policy-release-check', Accept: 'application/json' } });
   } catch (err) {
     return { error: `请求失败: ${err.message}`, retryable: true };
   }
